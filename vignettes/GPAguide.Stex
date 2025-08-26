@@ -75,7 +75,9 @@ GPFRSoblq(z$loadings, method = "oblimin")
 oblimin(loadings(z))
 \end{Scode}
 
-{\bf Important note}: \texttt{factanal} allows for calling a rotation directly from the \texttt{factanal} call. 
+{\bf Important note}: This has been resolved in R 4.5.1 and later. 
+
+\texttt{factanal} allows for calling a rotation directly from the \texttt{factanal} call. 
 However, due to a \texttt{factanal} calculation error in the computation of the correlation matrix,
 the produced correlation matrix {\em may} be wrong for oblique rotation (orthogonal rotation are not 
 affected). However, the correlation matrix \texttt{Phi} produced
