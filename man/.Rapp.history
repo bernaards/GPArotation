@@ -130,4 +130,3 @@ install.packages("/Users/coen/Documents/Personal Research/cran/GPArotation_2023.
 library(GPArotation)
 ?GPArotation
 q()
-q()

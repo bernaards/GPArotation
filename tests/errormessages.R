@@ -1,61 +1,66 @@
-# test for to understand if there is breaking in the code
-# when an error is produced.
+# Tests to ensure single-factor models produce appropriate errors.
 
- Sys.getenv("R_LIBS")
- library()
- require("GPArotation")
- search()
- Sys.info()
-
+Sys.getenv("R_LIBS")
+library()
+require("GPArotation")
+search()
+Sys.info()
 
 all.ok <- TRUE
 
-# 1-factor model loadings vector
+expected_msg <- "Rotation does not make sense for single-factor models."
 
+# 1-factor model as a vector
 xv <- runif(5)
 
-# Testing if single factor models will break when error is called
+# --- Test 1: wrapper function rejects a vector ---
+y <- try(GPArotation::quartimin(xv), silent = TRUE)
+if (!inherits(y, "try-error")) {
+  cat("Error messages: test 1 failed\n")
+  all.ok <- FALSE
+}
 
-#test 1
-y <- try(GPArotation::quartimin(xv), TRUE)
-  if (!inherits(y, "try-error")) {
-	print("error messages: test 1 failed")
-	all.ok <- FALSE  
-	}
+# --- Test 2: GPForth rejects a vector ---
+y <- try(GPForth(xv, method = "quartimax"), silent = TRUE)
+if (!inherits(y, "try-error")) {
+  cat("Error messages: test 2 failed\n")
+  all.ok <- FALSE
+}
 
+# --- Test 3: GPFoblq rejects a vector ---
+y <- try(GPFoblq(xv, method = "quartimin"), silent = TRUE)
+if (!inherits(y, "try-error")) {
+  cat("Error messages: test 3 failed\n")
+  all.ok <- FALSE
+}
 
-#test 2
-y <- try(GPForth(xv, method = "quartimax"), TRUE)
-  if (!inherits(y, "try-error")) {
-	print("error messages: test 2 failed")
-	all.ok <- FALSE  
-	}
-
-#test 3
-y <- try(GPFoblq(xv, method = "quartimin"), TRUE)
-  if (!inherits(y, "try-error")) {
-	print("error messages: test 3 failed")
-	all.ok <- FALSE  
-	}
-
-# same but with matrix instead of vector	
+# 1-factor model as a single-column matrix
 xw <- matrix(xv)
 
-#test 4
-y <- try(GPForth(xw, method = "quartimax"), TRUE)
-if (! grep("rotation does not make sense for single factor models", attr(y, "condition")$message) ) 
-{
-	print("error messages: test 4 failed")
-	all.ok <- FALSE  
-	}
+# --- Test 4: GPForth rejects a single-column matrix with correct message ---
+y <- try(GPForth(xw, method = "quartimax"), silent = TRUE)
+if (!inherits(y, "try-error") ||
+    !grepl(expected_msg, attr(y, "condition")$message)) {
+  cat("Error messages: test 4 failed\n")
+  all.ok <- FALSE
+}
 
-#test 5
-y <- try(GPFoblq(xw, method = "quartimin"), TRUE)
-if (! grep("rotation does not make sense for single factor models", attr(y, "condition")$message) ) 
-{
-	print("error messages: test 5 failed")
-	all.ok <- FALSE  
-	}
+# --- Test 5: GPFoblq rejects a single-column matrix with correct message ---
+y <- try(GPFoblq(xw, method = "quartimin"), silent = TRUE)
+if (!inherits(y, "try-error") ||
+    !grepl(expected_msg, attr(y, "condition")$message)) {
+  cat("Error messages: test 5 failed\n")
+  all.ok <- FALSE
+}
 
-if (! all.ok) stop("some tests FAILED")
+# --- Test 6: wrapper rejects a single-column matrix with correct message ---
+y <- try(GPArotation::quartimin(xw), silent = TRUE)
+if (!inherits(y, "try-error") ||
+    !grepl(expected_msg, attr(y, "condition")$message)) {
+  cat("Error messages: test 6 failed\n")
+  all.ok <- FALSE
+}
 
+cat("tests completed.\n")
+
+if (!all.ok) stop("some tests FAILED")

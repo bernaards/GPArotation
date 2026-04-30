@@ -1,3 +1,4 @@
+\encoding{UTF-8}
 \name{00.GPArotation}
 \alias{GPArotation}
 \alias{GPArotation-package}
@@ -7,156 +8,182 @@
 \description{GPA Rotation for Factor Analysis
 
 The GPArotation package contains functions for the rotation of factor loadings
-matrices. The functions implement Gradient Projection (GP) algorithms for orthogonal 
+matrices. The functions implement Gradient Projection (GP) algorithms for orthogonal
 and oblique rotation. Additionally, a number of rotation criteria are provided.
-The GP algorithms minimize the rotation criterion function, and provide the 
-corresponding rotation matrix. For oblique rotation, the covariance / correlation matrix
-of the factors is also provided. The rotation criteria implemented in this package 
-are described in Bernaards and Jennrich (2005). Theory of the GP algorithm is 
-described in Jennrich (2001, 2002) publications.
+The GP algorithms minimize the rotation criterion function and provide the
+corresponding rotation matrix. For oblique rotation, the covariance/correlation matrix
+of the factors is also provided. The rotation criteria implemented in this package
+are described in Bernaards and Jennrich (2005). Theory of the GP algorithm is
+described in Jennrich (2001, 2002).
 
-Additionally 2 rotation methods are provided that do not rely on GP (eiv and echelon)
+Additionally, two rotation methods are provided that do not rely on GP
+(\code{eiv} and \code{echelon}).
 
+Four vignettes are provided covering general usage, local minima
+diagnostics, bifactor rotation and reliability, and derivative-free
+gradient projection. Access them via Access them via \code{browseVignettes("GPArotation")}.
 
 \tabular{ll}{
 Package: \tab GPArotation\cr
-Depends: \tab R (>= 2.0.0)\cr
+Depends: \tab R (>= 3.5.0)\cr
 License: \tab GPL Version 2.\cr
-URL: \tab https://optimizer.r-forge.r-project.org/GPArotation_www/\cr
 }
 
 Index of functions:
 
-Wrapper functions that include random starts option \cr
+Rotations using gradient projection algorithms\cr
 \tabular{ll}{
-\code{\link{GPFRSorth}} \tab Orthogonal rotation with random starts \cr
-\code{\link{GPFRSorth}} \tab Oblique rotation with random starts \cr
+\code{\link{oblimin}}    \tab Oblimin rotation \cr
+\code{\link{quartimin}}  \tab Quartimin rotation \cr
+\code{\link{targetT}}    \tab Orthogonal target rotation \cr
+\code{\link{targetQ}}    \tab Oblique target rotation \cr
+\code{\link{pstT}}       \tab Orthogonal partially specified target rotation \cr
+\code{\link{pstQ}}       \tab Oblique partially specified target rotation \cr
+\code{\link{oblimax}}    \tab Oblimax rotation \cr
+\code{\link{entropy}}    \tab Minimum entropy rotation \cr
+\code{\link{quartimax}}  \tab Quartimax rotation \cr
+\code{\link{Varimax}}    \tab Varimax rotation \cr
+\code{\link{simplimax}}  \tab Simplimax rotation \cr
+\code{\link{bentlerT}}   \tab Orthogonal Bentler invariant pattern simplicity rotation \cr
+\code{\link{bentlerQ}}   \tab Oblique Bentler invariant pattern simplicity rotation \cr
+\code{\link{tandemI}}    \tab Tandem criteria principle I rotation \cr
+\code{\link{tandemII}}   \tab Tandem criteria principle II rotation \cr
+\code{\link{geominT}}    \tab Orthogonal Geomin rotation \cr
+\code{\link{geominQ}}    \tab Oblique Geomin rotation \cr
+\code{\link{bigeominT}}  \tab Orthogonal Bi-Geomin rotation \cr
+\code{\link{bigeominQ}}  \tab Oblique Bi-Geomin rotation \cr
+\code{\link{cfT}}        \tab Orthogonal Crawford-Ferguson family rotation \cr
+\code{\link{cfQ}}        \tab Oblique Crawford-Ferguson family rotation \cr
+\code{\link{equamax}}    \tab Equamax rotation \cr
+\code{\link{parsimax}}   \tab Parsimax rotation \cr
+\code{\link{infomaxT}}   \tab Orthogonal Infomax rotation \cr
+\code{\link{infomaxQ}}   \tab Oblique Infomax rotation \cr
+\code{\link{mccammon}}   \tab McCammon minimum entropy ratio rotation \cr
+\code{\link{varimin}}    \tab Varimin rotation \cr
+\code{\link{bifactorT}}  \tab Orthogonal bifactor rotation \cr
+\code{\link{bifactorQ}}  \tab Oblique bifactor rotation \cr
+\code{\link{lpT}}        \tab Orthogonal \eqn{L^p}{Lp} rotation \cr
+\code{\link{lpQ}}        \tab Oblique \eqn{L^p}{Lp} rotation \cr
 }
 
-Gradient Projection Rotation Algorithms (code unchanged since 2008)\cr
+Other rotations not using gradient projection algorithms\cr
+\tabular{ll}{
+\code{\link{eiv}}              \tab Errors-in-variables rotation \cr
+\code{\link{echelon}}          \tab Echelon rotation \cr
+\code{\link[stats]{varimax}}   \tab varimax [The R Stats Package] \cr
+\code{\link[stats]{promax}}    \tab promax [The R Stats Package] \cr
+}
+
+Core gradient projection algorithms\cr
 \tabular{ll}{
 \code{\link{GPForth}} \tab Orthogonal rotation function \cr
-\code{\link{GPForth}} \tab Oblique rotation function \cr
+\code{\link{GPFoblq}} \tab Oblique rotation function \cr
+}
+
+Random-start wrappers and internal engine\cr
+\tabular{ll}{
+\code{\link{GPFRSorth}}  \tab Random-start wrapper for orthogonal rotation \cr
+\code{\link{GPFRSoblq}}  \tab Random-start wrapper for oblique rotation \cr
+\code{.GPA_RS_engine}    \tab Internal random-start engine (not exported) \cr
+}
+
+Legacy gradient projection algorithms (code unchanged since 2008)\cr
+\tabular{ll}{
+\code{GPForth.legacy} \tab Orthogonal rotation, original implementation (not exported) \cr
+\code{GPFoblq.legacy} \tab Oblique rotation, original implementation (not exported) \cr
 }
 
 Utility functions\cr
 \tabular{ll}{
-\code{\link{print.GPArotation}}\tab Print results (S3 level function) \cr
-\code{\link{summary.GPArotation}} \tab Summary of results (S3 level function) \cr
-\code{\link{Random.Start}} \tab Generate random a starting matrix \cr
-\code{\link{NormalizingWeight}} \tab Kaiser normalization (not exported from NAMESPACE) \cr
-\code{\link{GPForth.lp}} \tab Single start \eqn{L^p}{Lp} orthogonal rotation function \cr
-\code{\link{GPFoblq.lp}} \tab Single start \eqn{L^p}{Lp} oblique rotation function \cr
+\code{\link{print.GPArotation}}   \tab Print results (S3 method) \cr
+\code{\link{summary.GPArotation}} \tab Summary of results (S3 method) \cr
+\code{.sortGPALoadings}           \tab Sort and sign-correct factors (not exported) \cr
+\code{\link{Random.Start}}        \tab Random starting matrix for factor rotation \cr
+\code{\link{NormalizingWeight}}   \tab Normalizing weights utility (not exported) \cr
+\code{\link{GPForth.lp}}          \tab Single-start \eqn{L^p}{Lp} orthogonal rotation \cr
+\code{\link{GPFoblq.lp}}          \tab Single-start \eqn{L^p}{Lp} oblique rotation \cr
 }
 
-Rotations using the gradient projection algorithm\cr
+Rotation criterion functions (not exported)\cr
 \tabular{ll}{
-\code{\link{oblimin}} \tab Oblimin rotation  \cr
-\code{\link{quartimin}} \tab Quartimin rotation \cr
-\code{\link{targetT}} \tab Orthogonal Target rotation \cr
-\code{\link{targetQ}} \tab Oblique Target rotation \cr
-\code{\link{pstT}} \tab Orthogonal Partially Specified Target rotation \cr
-\code{\link{pstQ}} \tab Oblique Partially Specified Target rotation \cr
-\code{\link{oblimax}} \tab Oblimax rotation \cr
-\code{\link{entropy}} \tab Minimum Entropy rotation \cr
-\code{\link{quartimax}} \tab Quartimax rotation \cr
-\code{\link{Varimax}} \tab Varimax rotation \cr
-\code{\link{simplimax}} \tab Simplimax rotation \cr
-\code{\link{bentlerT}} \tab Orthogonal Bentler's Invariant Pattern Simplicity rotation \cr
-\code{\link{bentlerQ}} \tab Oblique Bentler's Invariant Pattern Simplicity rotation \cr
-\code{\link{tandemI}} \tab The Tandem Criteria Principle I rotation \cr
-\code{\link{tandemII}} \tab The Tandem Criteria Principle II rotation \cr
-\code{\link{geominT}} \tab Orthogonal Geomin rotation \cr
-\code{\link{geominQ}} \tab Oblique Geomin rotation \cr
-\code{\link{bigeominT}} \tab Orthogonal Bi-Geomin rotation \cr
-\code{\link{bigeominQ}} \tab Oblique Bi-Geomin rotation \cr
-\code{\link{cfT}} \tab Orthogonal Crawford-Ferguson Family rotation \cr
-\code{\link{cfQ}} \tab Oblique Crawford-Ferguson Family rotation \cr
-\code{\link{equamax}} \tab Equamax rotation \cr
-\code{\link{parsimax}} \tab Parsimax rotation \cr
-\code{\link{infomaxT}} \tab Orthogonal Infomax rotation \cr
-\code{\link{infomaxQ}} \tab Oblique Infomax rotation \cr
-\code{\link{mccammon}} \tab McCammon Minimum Entropy Ratio rotation \cr
-\code{\link{varimin}} \tab Varimin rotation \cr
-\code{\link{bifactorT}} \tab Orthogonal Bifactor rotation \cr
-\code{\link{bifactorQ}} \tab Oblique Bifactor rotation \cr
-\code{\link{lpT}} \tab orthogonal \eqn{L^p}{Lp} rotation \cr
-\code{\link{lpQ}} \tab oblique \eqn{L^p}{Lp} rotation \cr
+\code{\link{vgQ.oblimin}}   \tab Oblimin \cr
+\code{\link{vgQ.quartimin}} \tab Quartimin \cr
+\code{\link{vgQ.target}}    \tab Target \cr
+\code{\link{vgQ.pst}}       \tab Partially specified target \cr
+\code{\link{vgQ.oblimax}}   \tab Oblimax \cr
+\code{\link{vgQ.entropy}}   \tab Minimum entropy \cr
+\code{\link{vgQ.quartimax}} \tab Quartimax \cr
+\code{\link{vgQ.varimax}}   \tab Varimax \cr
+\code{\link{vgQ.simplimax}} \tab Simplimax \cr
+\code{\link{vgQ.bentler}}   \tab Bentler invariant pattern simplicity \cr
+\code{\link{vgQ.tandemI}}   \tab Tandem criteria principle I \cr
+\code{\link{vgQ.tandemII}}  \tab Tandem criteria principle II \cr
+\code{\link{vgQ.geomin}}    \tab Geomin \cr
+\code{\link{vgQ.bigeomin}}  \tab Bi-Geomin \cr
+\code{\link{vgQ.cf}}        \tab Crawford-Ferguson family \cr
+\code{\link{vgQ.infomax}}   \tab Infomax \cr
+\code{\link{vgQ.mccammon}}  \tab McCammon minimum entropy ratio \cr
+\code{\link{vgQ.varimin}}   \tab Varimin \cr
+\code{\link{vgQ.bifactor}}  \tab Bifactor \cr
+\code{\link{vgQ.lp.wls}}    \tab Weighted least squares for \eqn{L^p}{Lp} rotation \cr
 }
 
-Other rotations\cr
+Data sets\cr
 \tabular{ll}{
-\code{\link{eiv}} \tab Errors-in-Variables rotation \cr
-\code{\link{echelon}} \tab Echelon rotation \cr
-\code{\link[stats]{varimax}} \tab varimax [The R Stats Package] \cr
-\code{\link[stats]{promax}} \tab promax [The R Stats Package] \cr
+\code{\link{Harman8}}       \tab Harman's 8 physical variables; centroid loadings \cr
+\code{\link{NetherlandsTV}} \tab Wansbeek and Meijer Netherlands TV viewership; correlation matrix \cr
+\code{\link{box26}}         \tab Thurstone's 26 box variables; unrotated factor loadings \cr
+\code{\link{box20}}         \tab Thurstone's 20 box variables (deprecated, use box26) \cr
+\code{\link{CCAI}}          \tab CCAI Climate-Friendly Purchasing Choices domain; correlation matrix, pattern matrix, and factor intercorrelations \cr
 }
 
-
-vgQ routines to compute value and gradient of the criterion (not exported from NAMESPACE)\cr
+Vignettes\cr
 \tabular{ll}{
-\code{\link{vgQ.oblimin}} \tab Oblimin vgQ  \cr
-\code{\link{vgQ.quartimin}}\tab Quartimin vgQ \cr
-\code{\link{vgQ.target}}\tab Target vgQ \cr
-\code{\link{vgQ.pst}}\tab Partially Specified Target vgQ \cr
-\code{\link{vgQ.oblimax}} \tab Oblimax vgQ \cr
-\code{\link{vgQ.entropy}} \tab Minimum Entropy vgQ \cr
-\code{\link{vgQ.quartimax}}\tab Quartimax vgQ \cr
-\code{\link{vgQ.varimax}}\tab Varimax vgQ \cr
-\code{\link{vgQ.simplimax}}\tab Simplimax vgQ \cr
-\code{\link{vgQ.bentler}}\tab Bentler's Invariant Pattern Simplicity vgQ \cr
-\code{\link{vgQ.tandemI}}\tab The Tandem Criteria Principle I vgQ \cr
-\code{\link{vgQ.tandemII}}\tab The Tandem Criteria Principle II vgQ \cr
-\code{\link{vgQ.geomin}}\tab Geomin vgQ \cr
-\code{\link{vgQ.bigeomin}}\tab Bi-Geomin vgQ \cr
-\code{\link{vgQ.cf}} \tab Crawford-Ferguson Family vgQ \cr
-\code{\link{vgQ.infomax}} \tab Infomax vgQ \cr
-\code{\link{vgQ.mccammon}}\tab McCammon Minimum Entropy Ratio vgQ \cr
-\code{\link{vgQ.varimin}}\tab Varimin vgQ \cr
-\code{\link{vgQ.bifactor}}\tab Bifactor vgQ \cr
-\code{\link{vgQ.lp.wls}}\tab Weighted Least Squares vgQ for \eqn{L^p}{Lp} rotation\cr
+\code{GPA1guide}    \tab Gradient Projection Factor Rotation (main guide) \cr
+\code{GPA2local}    \tab Assessing Local Minima in Factor Rotation \cr
+\code{GPA3bifactor} \tab Bifactor Rotation and Reliability Coefficients \cr
 }
 
-Data sets included in the GPArotation package \cr
-\tabular{ll}{
-\code{\link{Harman}}\tab Initial factor loading matrix Harman8 for Harman's 8 physical variables \cr
-\code{\link{Thurstone}} \tab box20 and box26 initial factor loadings matrices \cr
-\code{\link{WansbeekMeijer}} \tab NetherlandsTV dataset \cr
 }
-
-
-
-}
-
-
 
 \author{Coen A. Bernaards and Robert I. Jennrich
         with some R modifications by Paul Gilbert.
-
-Code is modified from original source \file{splusfunctions.net} available at 
-  \url{https://optimizer.r-forge.r-project.org/GPArotation_www/}.
-
 }
+
 \references{
-   The software reference is
+   The software reference is:
 
-   Bernaards, C.A. and Jennrich, R.I. (2005) Gradient Projection Algorithms 
-     and Software for Arbitrary Rotation Criteria in Factor Analysis. 
+   Bernaards, C.A. and Jennrich, R.I. (2005). Gradient projection algorithms
+     and software for arbitrary rotation criteria in factor analysis.
      \emph{Educational and Psychological Measurement}, \bold{65}, 676--696.
+     doi: 10.1177/0013164404272507
 
-   Theory of gradient projection algorithms may be found in:
+   Theory of gradient projection algorithms:
 
    Jennrich, R.I. (2001). A simple general procedure for orthogonal rotation.
-       \emph{Psychometrika}, \bold{66}, 289--306.
+     \emph{Psychometrika}, \bold{66}, 289--306.
+     doi: 10.1007/BF02294840
 
-   Jennrich, R.I. (2002). A simple general method for oblique rotation. 
-       \emph{Psychometrika}, \bold{67}, 7--19.
+   Jennrich, R.I. (2002). A simple general method for oblique rotation.
+     \emph{Psychometrika}, \bold{67}, 7--19.
+     doi: 10.1007/BF02294706
+
+   A clear and accessible introduction to gradient projection algorithms
+   for factor rotation is provided in:
+
+   Mansolf, M. and Reise, S.P. (2016). Exploratory bifactor analysis:
+     The Schmid-Leiman orthogonalization and Jennrich-Bentler analytic
+     rotations. \emph{Multivariate Behavioral Research}, \bold{51}(5),
+     698--717.
+     doi: 10.1080/00273171.2016.1215898
 }
-\keyword{ package }
+
+\keyword{package}
 
 \seealso{
    \code{\link{GPFRSorth}},
    \code{\link{GPFRSoblq}},
    \code{\link{rotations}},
    \code{\link{vgQ}}
+   \code{browseVignettes("GPArotation")}
 }

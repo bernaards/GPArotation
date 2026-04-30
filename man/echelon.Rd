@@ -1,106 +1,104 @@
+\encoding{UTF-8}
 \name{echelon}
 \alias{echelon}
-
 \title{Echelon Rotation}
 \usage{
-    echelon(L, reference=seq(NCOL(L)), ...)
+    echelon(L, reference = seq(NCOL(L)), ...)
 }
 \arguments{
-    \item{L}{a factor loading matrix}
-    \item{reference}{indicates rows of loading matrix that should be 
-       used to determine the rotation transformation.}
+    \item{L}{a factor loading matrix.}
+    \item{reference}{integer vector indicating which rows of the loading
+         matrix are used to determine the rotation transformation.
+         Default uses the first \eqn{k}{k} rows. If the submatrix
+         indicated by \code{reference} is singular, a different choice
+         of rows must be supplied.}
     \item{...}{additional arguments discarded.}
 }
-
-\value{A GPArotation object which is a list with elements
-   \item{loadings}{The new loadings matrix.} 
-   \item{Th}{The rotation.} 
-   \item{method}{A string indicating the rotation objective function ("echelon").}
-   \item{orthogonal}{For consistency with other rotation results. Always TRUE.}
-   \item{convergence}{For consistency with other rotation results. Always TRUE.}
-   }
+\value{
+  A \code{GPArotation} object which is a list with elements:
+  \item{loadings}{The rotated loadings matrix.}
+  \item{Th}{The rotation matrix.}
+  \item{method}{A string indicating the rotation method (\code{"echelon"}).}
+  \item{orthogonal}{Always \code{TRUE} (an orthogonal solution is assumed;
+       \eqn{\Phi}{Phi} is the identity matrix).}
+  \item{convergence}{Always \code{TRUE} (the optimization is not iterative).}
+}
 \description{
-   Rotate to an echelon parameterization.
+  Rotates a factor loading matrix to an echelon parameterization.
 }
 \details{
- The loadings matrix is rotated so the \eqn{k}{k} rows of the loading matrix 
- indicated by \code{reference} are the Cholesky factorization given by 
- \code{t(chol(L[reference,] \%*\% t(L[reference,])))}.
- This defines the
- rotation transformation, which is then also applied to other rows to 
- give the new loadings matrix.
+  The loading matrix is rotated so that the \eqn{k}{k} rows indicated by
+  \code{reference} form the Cholesky factorization given by
+  \code{t(chol(L[reference,] \%*\% t(L[reference,])))}.
+  This defines the rotation transformation, which is then applied to all
+  rows to give the rotated loading matrix.
 
- The optimization is not iterative and does not use the GPA algorithm.  
- The function can be used directly or the
- function name can be passed to factor analysis functions like \code{factanal}.
- An orthogonal solution is assumed (so \eqn{\Phi}{Phi} is identity).
+  The optimization is not iterative and does not use the gradient projection
+  algorithm. The function can be used directly or passed to factor analysis
+  functions like \code{\link[stats]{factanal}} via the \code{rotation}
+  argument.
 
- The default uses the first \eqn{k}{k} rows 
- as the reference. If the submatrix of \code{L} indicated by reference is 
- singular then the rotation will fail and the
- user needs to supply a different choice of rows.
+  This parameterization has several useful properties:
 
- One use of this parameterization is
- for obtaining good starting values (so it may appear strange
- to rotate towards this solution afterwards). It has a few other purposes: 
+  \enumerate{
+    \item It can be useful for comparison with published results in this
+          parameterization.
+    \item Standard errors are more straightforward to compute because the
+          solution corresponds to an unconstrained optimization.
+    \item Models with \eqn{k}{k} and \eqn{k+1}{k+1} factors are nested,
+          making it straightforward to test the \eqn{k}{k}-factor model
+          versus the \eqn{(k+1)}{k+1}-factor model. In particular, the
+          Wald test and LM test can be used in addition to the LR test.
+          The test of a \eqn{k}{k}-factor model versus a
+          \eqn{(k+1)}{k+1}-factor model is a joint test of whether all
+          free parameters (loadings) in the \eqn{(k+1)}{k+1}st column
+          are zero.
+    \item For some purposes, only the subspace spanned by the factors
+          matters, not the specific parameterization within this subspace.
+    \item Back-predicted indicators (the explained portion of the
+          indicators) do not depend on the rotation method. Combined with
+          the greater ease of obtaining correct standard errors, this
+          allows easier and more accurate prediction standard errors.
+    \item This parameterization and its standard errors can be used to
+          detect identification problems (McDonald, 1999, pp. 181--182).
+  }
 
- (1) It can be useful for comparison with
- published results in this parameterization.
-
- (2) The S.E.s are more straightforward to compute, because it is the solution 
- to an unconstrained optimization (though not necessarily computed as such). 
-
- (3) The models with k and (k+1) factors are nested, so it
- is more straightforward to test the k-factor model versus the
- (k+1)-factor model. In particular, in addition to the LR test
- (which does not depend on the rotation), now the Wald test
- and LM test can be used as well. For these, the test of a
- k-factor model versus a (k+1)-factor model is a 
- joint test whether all the free parameters (loadings) in the (k+1)st 
- column of \code{L} are zero.
-
- (4) For some purposes, only the subspace spanned by the factors
- is important, not the specific parameterization within this subspace.
-
- (5) The back-predicted indicators (explained portion of the indicators) 
- do not depend
- on the rotation method. Combined with the greater ease to obtain
- correct standard errors of this method, this allows easier and more
- accurate prediction-standard errors.  
-
- (6) This parameterization and its standard errors can be used to
- detect identification problems (McDonald, 1999, pp. 181-182).
+  One use of echelon rotation is obtaining good starting values for
+  subsequent rotation, though it may seem counterintuitive to rotate
+  towards this solution afterwards.
 }
-
 \examples{
-  data("WansbeekMeijer", package="GPArotation")
-  fa.unrotated  <- factanal(factors = 2, covmat=NetherlandsTV, rotation="none")
+  data("WansbeekMeijer", package = "GPArotation")
+  fa.unrotated <- factanal(factors = 2, covmat = NetherlandsTV,
+                           rotation = "none")
 
+  # Direct call
   fa.ech <- echelon(fa.unrotated$loadings)
- 
-  fa.ech2 <- factanal(factors = 2, covmat=NetherlandsTV, rotation="echelon")
-  
+
+  # Equivalent via factanal rotation argument
+  fa.ech2 <- factanal(factors = 2, covmat = NetherlandsTV,
+                      rotation = "echelon")
+
+  # Compare unrotated, echelon, and factanal echelon loadings
   cbind(loadings(fa.unrotated), loadings(fa.ech), loadings(fa.ech2))
 
-  fa.ech3 <- echelon(fa.unrotated$loadings, reference=6:7)
+  # Echelon rotation with a different reference set
+  fa.ech3 <- echelon(fa.unrotated$loadings, reference = 6:7)
   cbind(loadings(fa.unrotated), loadings(fa.ech), loadings(fa.ech3))
-  }
+}
 \seealso{
-   \code{\link{eiv}}, 
-   \code{\link{rotations}}, 
-   \code{\link{GPForth}}, 
-   \code{\link{GPFoblq}}
+  \code{\link{eiv}},
+  \code{\link{rotations}},
+  \code{\link{GPForth}},
+  \code{\link{GPFoblq}}
 }
 \references{
-   Roderick P. McDonald (1999)
-     \emph{Test Theory: A Unified Treatment}, Mahwah, NJ: Erlbaum.
+  McDonald, R.P. (1999). \emph{Test Theory: A Unified Treatment}.
+    Erlbaum.
 
-   Tom Wansbeek and Erik Meijer (2000) \emph{Measurement Error and 
-   Latent Variables in Econometrics}, Amsterdam: North-Holland.
-  }
-
+  Wansbeek, T. and Meijer, E. (2000). \emph{Measurement Error and
+    Latent Variables in Econometrics}. North-Holland.
+}
 \author{Erik Meijer and Paul Gilbert.}
 \concept{rotation}
 \keyword{multivariate}
-
-
