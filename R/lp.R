@@ -18,7 +18,7 @@
 # --- OBLIQUE Lp ROTATION ---
 
 lpQ <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
-                eps = 1e-05, maxit = 1000, randomStarts = 0, gpaiter = 5) {
+                eps = 1e-05, maxit = 2000, randomStarts = 0, gpaiter = 5) {
   if (normalize)
     message("Normalization is not recommended for Lp rotation. Use may have unexpected results.")
 
@@ -128,7 +128,7 @@ GPFoblq.lp <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
 # --- ORTHOGONAL Lp ROTATION ---
 
 lpT <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
-                eps = 1e-05, maxit = 1000, randomStarts = 0, gpaiter = 5) {
+                eps = 1e-05, maxit = 2000, randomStarts = 0, gpaiter = 5) {
   if (normalize)
     message("Normalization is not recommended for Lp rotation. Use may have unexpected results.")
 
