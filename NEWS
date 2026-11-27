@@ -59,6 +59,9 @@ Changes in GPArotation version 2027.1-1:
   o Added warning to oblimin rotation when choice of gam may result in 
     unbounded criterion value and collapsed factors. 
 
+  o Removed tests/rotbbcayley.R, an older duplicate of
+    tests/algorithmTests.R.
+
   o Updates to tests.
 
 Changes in GPArotation version 2026.8-2:
