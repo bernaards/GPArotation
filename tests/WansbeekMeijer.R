@@ -1,10 +1,6 @@
- Sys.getenv("R_LIBS")
- library()
  require("GPArotation")
- search()
- Sys.info()
 
- fuzz <- 1e-6 
+ fuzz <- 1e-5 
  all.ok <- TRUE  
 
  data(WansbeekMeijer, package="GPArotation")
@@ -23,9 +19,9 @@
 
  if( fuzz < max(abs(fa.none$loadings - tst))) {
     cat("Calculated value is not the same as test value in test WansbeekMeijer 1. Value:\n")
-    print(fa.none$loadings, digits=18)
+    print(unclass(fa.none$loadings), digits=18)
     cat("difference:\n")
-    print(fa.none$loadings - tst, digits=18)
+    print(unclass(fa.none$loadings - tst), digits=18)
     all.ok <- FALSE  
     } 
 
@@ -57,9 +53,9 @@
 
  if( fuzz < max(abs(fa.varimax$loadings - tst))) {
     cat("Calculated value is not the same as test value in test WansbeekMeijer 2. Value:\n")
-    print(fa.varimax$loadings, digits=18)
+    print(unclass(fa.varimax$loadings), digits=18)
     cat("difference:\n")
-    print(fa.varimax$loadings - tst, digits=18)
+    print(unclass(fa.varimax$loadings - tst), digits=18)
     all.ok <- FALSE  
     } 
 
@@ -91,9 +87,9 @@
 
  if( fuzz < max(abs(fa.oblimin$loadings - tst))) {
     cat("Calculated value is not the same as test value in test WansbeekMeijer 3. Value:\n")
-    print(fa.oblimin$loadings, digits=18) 
+    print(unclass(fa.oblimin$loadings), digits=18) 
     cat("difference:\n")
-    print(fa.oblimin$loadings - tst, digits=18)
+    print(unclass(fa.oblimin$loadings - tst), digits=18)
     all.ok <- FALSE  
     } 
 

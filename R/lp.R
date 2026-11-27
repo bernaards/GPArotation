@@ -83,12 +83,22 @@ GPFoblq.lp <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
   # Corrected initial weights based on current rotated loadings
   W <- ((A %*% t(solve(Tmat)))^2 + eps)^(p / 2 - 1)
 
+  alpha        <- 1       # step size carried from one inner GPA call to the next
+  inner_failed <- FALSE
   for (it in 1:maxit) {
+    # Inner GPA warnings about maxit are expected (only gpaiter iterations)
     r     <- suppressWarnings(
                GPFoblq(A, Tmat = Tmat, normalize = normalize, eps = eps,
-                       maxit = gpaiter, method = "lp.wls", methodArgs = list(W = W)))
+                       maxit = gpaiter, method = "lp.wls", methodArgs = list(W = W),
+                       control = list(alpha0 = alpha)))
     T_new <- r$Th
     L     <- r$loadings
+    # A failed line search leaves T unchanged; that is not convergence
+    if (isTRUE(r$lineSearchFailed)) {
+      inner_failed <- TRUE
+      break
+    }
+    alpha <- r$alpha
     k     <- nrow(r$Table)
     j     <- r$Table[k, 1]
     j_sum <- j_sum + j
@@ -102,6 +112,13 @@ GPFoblq.lp <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
     }
     Tmat <- T_new
   }
+
+  if (inner_failed)
+    warning("Lp rotation: line search found no acceptable step at outer iteration ",
+            it, ". Stopping early; convergence = FALSE.", call. = FALSE)
+  else if (!convergence)
+    warning("Lp rotation: convergence not obtained in ", maxit,
+            " outer iterations.", call. = FALSE)
 
   Phi <- t(Tmat) %*% Tmat
   dimnames(Phi) <- list(colnames(A), colnames(A))
@@ -193,12 +210,22 @@ GPForth.lp <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
   # Corrected initial weights based on current rotated loadings
   W <- ((A %*% t(solve(Tmat)))^2 + eps)^(p / 2 - 1)
 
+  alpha        <- 1       # step size carried from one inner GPA call to the next
+  inner_failed <- FALSE
   for (it in 1:maxit) {
+    # Inner GPA warnings about maxit are expected (only gpaiter iterations)
     r     <- suppressWarnings(
                GPForth(A, Tmat = Tmat, normalize = normalize, eps = eps,
-                       maxit = gpaiter, method = "lp.wls", methodArgs = list(W = W)))
+                       maxit = gpaiter, method = "lp.wls", methodArgs = list(W = W),
+                       control = list(alpha0 = alpha)))
     T_new <- r$Th
     L     <- r$loadings
+    # A failed line search leaves T unchanged; that is not convergence
+    if (isTRUE(r$lineSearchFailed)) {
+      inner_failed <- TRUE
+      break
+    }
+    alpha <- r$alpha
     k     <- nrow(r$Table)
     j     <- r$Table[k, 1]
     j_sum <- j_sum + j
@@ -212,6 +239,13 @@ GPForth.lp <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
     }
     Tmat <- T_new
   }
+
+  if (inner_failed)
+    warning("Lp rotation: line search found no acceptable step at outer iteration ",
+            it, ". Stopping early; convergence = FALSE.", call. = FALSE)
+  else if (!convergence)
+    warning("Lp rotation: convergence not obtained in ", maxit,
+            " outer iterations.", call. = FALSE)
 
   Phi <- t(Tmat) %*% Tmat
   dimnames(Phi) <- list(colnames(A), colnames(A))

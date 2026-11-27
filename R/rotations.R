@@ -2,9 +2,8 @@
 ###########################################################################
 
 # --- OBLIMIN ---
-
 oblimin <- function(A, Tmat = NULL, gam = 0, normalize = FALSE,
-                    randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                    randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   # Oblimin oblique rotation. Special cases via gam:
   #   0   - Quartimin
   #   0.5 - Biquartimin
@@ -15,6 +14,20 @@ oblimin <- function(A, Tmat = NULL, gam = 0, normalize = FALSE,
   #   gam          : Obliqueness parameter (default 0)
   #   normalize    : Kaiser normalization - logical or weight matrix
   #   randomStarts : Number of random starts (0 = use Tmat as-is)
+
+  # --- Admissibility check for gam (Jennrich, 1979) ---
+  # For an m-factor oblique rotation, oblimin is unbounded below
+  # (can drive factors to collapse) when
+  #   gam > (2m - 3) / (m - 1)^2
+  m <- ncol(.extract_A(A)$A)
+  if (m > 1) {
+    gam_bound <- (2 * m - 3) / ((m - 1)^2)
+    if (gam > gam_bound) {
+      warning("oblimin: gam = ", round(gam, 4), " exceeds the admissible ",
+              "bound (2m-3)/(m-1)^2 = ", round(gam_bound, 4), " for m = ", m,
+              " factors.\n", call. = FALSE)
+    }
+  }
 
   mc <- match.call()
   .GPA_RS_engine(A = A, Tmat = Tmat, method = "oblimin",
@@ -53,7 +66,7 @@ vgQ.oblimin <- function(L, gam = 0) {
 # --- QUARTIMIN ---
 
 quartimin <- function(A, Tmat = NULL, normalize = FALSE,
-                      randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                      randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   .GPA_RS_engine(A = A, Tmat = Tmat, method = "quartimin",
                  normalize    = normalize, randomStarts = randomStarts,
@@ -87,7 +100,7 @@ vgQ.quartimin <- function(L) {
 # --- CRAWFORD-FERGUSON FAMILY ---
 
 cfT <- function(A, Tmat = NULL, kappa = 0, normalize = FALSE,
-                randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   .GPA_RS_engine(A = A, Tmat = Tmat, method = "cf",
                  methodArgs   = list(kappa = kappa), normalize    = normalize,
@@ -96,7 +109,7 @@ cfT <- function(A, Tmat = NULL, kappa = 0, normalize = FALSE,
 }
 
 cfQ <- function(A, Tmat = NULL, kappa = 0, normalize = FALSE,
-                randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   .GPA_RS_engine(A = A, Tmat = Tmat, method = "cf",
                  methodArgs   = list(kappa = kappa), normalize    = normalize,
@@ -105,7 +118,7 @@ cfQ <- function(A, Tmat = NULL, kappa = 0, normalize = FALSE,
 }
 
 equamax <- function(A, Tmat = NULL, kappa = NULL,
-                    normalize = FALSE, randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                    normalize = FALSE, randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   # Logic for default kappa if not provided by user
   if (is.null(kappa)) {
@@ -121,7 +134,7 @@ equamax <- function(A, Tmat = NULL, kappa = NULL,
 }
 
 parsimax <- function(A, Tmat = NULL, kappa = NULL,
-                      normalize = FALSE, randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                      normalize = FALSE, randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   if (is.null(kappa)) {
     extracted <- .extract_A(A)
@@ -191,7 +204,7 @@ vgQ.cf <- function(L, kappa = 0) {
 # --- TARGET ROTATION ---
 
 targetT <- function(A, Tmat = NULL, Target = NULL, normalize = FALSE,
-                    randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                    randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   if (is.null(Target)) stop("Argument 'Target' must be specified.")
 
   mc <- match.call()
@@ -202,7 +215,7 @@ targetT <- function(A, Tmat = NULL, Target = NULL, normalize = FALSE,
 }
 
 targetQ <- function(A, Tmat = NULL, Target = NULL, normalize = FALSE,
-                    randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                    randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   if (is.null(Target)) stop("Argument 'Target' must be specified.")
 
   mc <- match.call()
@@ -240,7 +253,7 @@ vgQ.target <- function(L, Target = NULL) {
 # --- PARTIALLY SPECIFIED TARGET ---
 
 pstT <- function(A, Tmat = NULL, W = NULL, Target = NULL, normalize = FALSE,
-                 randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                 randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   if (is.null(W))      stop("Argument 'W' must be specified.")
   if (is.null(Target)) stop("Argument 'Target' must be specified.")
 
@@ -254,7 +267,7 @@ pstT <- function(A, Tmat = NULL, W = NULL, Target = NULL, normalize = FALSE,
 }
 
 pstQ <- function(A, Tmat = NULL, W = NULL, Target = NULL, normalize = FALSE,
-                 randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                 randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   if (is.null(W))      stop("Argument 'W' must be specified.")
   if (is.null(Target)) stop("Argument 'Target' must be specified.")
 
@@ -286,7 +299,7 @@ vgQ.pst <- function(L, W = NULL, Target = NULL) {
   Btilde <- W * Target
 
   list(
-    Gq     = 2 * (W * L - Btilde),
+    Gq     = 2 * W * (W * L - Btilde),
     f      = sum((W * L - Btilde)^2),
     Method = "Partially specified target"
   )
@@ -295,7 +308,7 @@ vgQ.pst <- function(L, W = NULL, Target = NULL) {
 # --- ENTROPY ---
 
 entropy <- function(A, Tmat = NULL, normalize = FALSE,
-                    randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                    randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   .GPA_RS_engine(A = A, Tmat = Tmat, method = "entropy",
                  normalize    = normalize,
@@ -329,7 +342,7 @@ vgQ.entropy <- function(L) {
 # --- INFOMAX ---
 
 infomaxT <- function(A, Tmat = NULL, normalize = FALSE,
-                     randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                     randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   .GPA_RS_engine(A = A, Tmat = Tmat, method = "infomax",
                  normalize    = normalize,
@@ -339,7 +352,7 @@ infomaxT <- function(A, Tmat = NULL, normalize = FALSE,
 }
 
 infomaxQ <- function(A, Tmat = NULL, normalize = FALSE,
-                     randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                     randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   .GPA_RS_engine(A = A, Tmat = Tmat, method = "infomax",
                  normalize    = normalize,
@@ -393,7 +406,7 @@ vgQ.infomax <- function(L) {
 # --- McCAMMON ---
 
 mccammon <- function(A, Tmat = NULL, normalize = FALSE,
-                     randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                     randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   .GPA_RS_engine(A = A, Tmat = Tmat, method = "mccammon",
                  normalize    = normalize,
@@ -476,7 +489,7 @@ vgQ.mccammon <- function(L) {
 # --- GEOMIN ---
 
 geominT <- function(A, Tmat = NULL, delta = 0.01, normalize = FALSE,
-                    randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                    randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   .GPA_RS_engine(A = A, Tmat = Tmat, method = "geomin",
                  methodArgs   = list(delta = delta),
@@ -487,7 +500,7 @@ geominT <- function(A, Tmat = NULL, delta = 0.01, normalize = FALSE,
 }
 
 geominQ <- function(A, Tmat = NULL, delta = 0.01, normalize = FALSE,
-                    randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                    randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   .GPA_RS_engine(A = A, Tmat = Tmat, method = "geomin",
                  methodArgs   = list(delta = delta),
@@ -524,19 +537,18 @@ vgQ.geomin <- function(L, delta = 0.01) {
 
 # --- SIMPLIMAX ---
 
-simplimax <- function (A, Tmat = NULL, k = NULL, normalize = FALSE,
-                       randomStarts = 0, algorithm = "bb", fwindow = 10, ...)
-{
+simplimax <- function(A, Tmat = NULL, k = NULL, normalize = FALSE,
+                      randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
     # 1. Capture the call
     mc <- match.call()
-
+    
     # 2. Extract the matrix FIRST so we know the true nrow
     extracted <- .extract_A(A)
     actual_A  <- extracted$A
 
     # 3. If k wasn't provided, set it safely based on the extracted matrix
     if (is.null(k)) {
-        k <- nrow(actual_A)
+        k <- nrow(actual_A) * (ncol(actual_A) - 1)
     }
 
     # 4. Pass everything to the engine
@@ -546,14 +558,14 @@ simplimax <- function (A, Tmat = NULL, k = NULL, normalize = FALSE,
         ...)
 }
 
-vgQ.simplimax <- function(L, k = nrow(L)) {
+vgQ.simplimax <- function(L, k = nrow(L) * (ncol(L)-1)) {
   # Simplimax oblique rotation criterion (Kiers, 1994).
   # Minimizes the k smallest squared loadings, targeting a simple structure
   # with k near-zero loadings per solution.
   #
   # Args:
   #   L : Factor loading matrix
-  #   k : Number of near-zero loadings to target (default: nrow(L))
+  #   k : Number of near-zero loadings to target (default: nrow(L) * (ncol(L)-1))
   #
   # Returns:
   #   A list with:
@@ -576,7 +588,7 @@ vgQ.simplimax <- function(L, k = nrow(L)) {
 # --- BIFACTOR ---
 
 bifactorT <- function(A, Tmat = NULL, normalize = FALSE,
-                      randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                      randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   .GPA_RS_engine(A = A, Tmat = Tmat, method = "bifactor",
                  normalize    = normalize,
@@ -586,7 +598,7 @@ bifactorT <- function(A, Tmat = NULL, normalize = FALSE,
 }
 
 bifactorQ <- function(A, Tmat = NULL, normalize = FALSE,
-                      randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                      randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   .GPA_RS_engine(A = A, Tmat = Tmat, method = "bifactor",
                  normalize    = normalize,
@@ -623,7 +635,7 @@ vgQ.bifactor <- function(L) {
 # --- BI-GEOMIN ---
 
 bigeominT <- function(A, Tmat = NULL, delta = 0.01, normalize = FALSE,
-                      randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                      randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   .GPA_RS_engine(A = A, Tmat = Tmat, method = "bigeomin",
                  methodArgs   = list(delta = delta),
@@ -634,7 +646,7 @@ bigeominT <- function(A, Tmat = NULL, delta = 0.01, normalize = FALSE,
 }
 
 bigeominQ <- function(A, Tmat = NULL, delta = 0.01, normalize = FALSE,
-                      randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                      randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   .GPA_RS_engine(A = A, Tmat = Tmat, method = "bigeomin",
                  methodArgs   = list(delta = delta),
@@ -671,7 +683,7 @@ vgQ.bigeomin <- function(L, delta = 0.01) {
 # --- TANDEM CRITERIA ---
 
 tandemI <- function(A, Tmat = NULL, normalize = FALSE,
-                    randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                    randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   .GPA_RS_engine(A = A, Tmat = Tmat, method = "tandemI",
                  normalize    = normalize,
@@ -721,7 +733,7 @@ vgQ.tandemI <- function(L) {
 
 
 tandemII <- function(A, Tmat = NULL, normalize = FALSE,
-                     randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                     randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   .GPA_RS_engine(A = A, Tmat = Tmat, method = "tandemII",
                  normalize    = normalize,
@@ -766,7 +778,7 @@ vgQ.tandemII <- function(L) {
 # --- OBLIMAX ---
 
 oblimax <- function(A, Tmat = NULL, normalize = FALSE,
-                    randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                    randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   .GPA_RS_engine(A = A, Tmat = Tmat, method = "oblimax",
                  normalize    = normalize,
@@ -800,7 +812,7 @@ vgQ.oblimax <- function(L) {
 # --- BENTLER ---
 
 bentlerT <- function(A, Tmat = NULL, normalize = FALSE,
-                     randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                     randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   .GPA_RS_engine(A = A, Tmat = Tmat, method = "bentler",
                  normalize    = normalize,
@@ -810,7 +822,7 @@ bentlerT <- function(A, Tmat = NULL, normalize = FALSE,
 }
 
 bentlerQ <- function(A, Tmat = NULL, normalize = FALSE,
-                     randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                     randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   .GPA_RS_engine(A = A, Tmat = Tmat, method = "bentler",
                  normalize    = normalize,
@@ -852,7 +864,7 @@ vgQ.bentler <- function(L) {
 # --- QUARTIMAX ---
 
 quartimax <- function(A, Tmat = NULL, normalize = FALSE,
-                      randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                      randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   .GPA_RS_engine(A = A, Tmat = Tmat, method = "quartimax",
                  normalize    = normalize,
@@ -883,7 +895,7 @@ vgQ.quartimax <- function(L) {
 # --- VARIMAX ---
 
 Varimax <- function(A, Tmat = NULL, normalize = FALSE,
-                    randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                    randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   .GPA_RS_engine(A = A, Tmat = Tmat, method = "varimax",
                  normalize    = normalize,
@@ -913,10 +925,56 @@ vgQ.varimax <- function(L) {
   )
 }
 
+# --- BINORMAMIN ---
+
+binormamin <- function(A, Tmat = NULL, normalize = FALSE,
+					   randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
+  mc <- match.call()
+  .GPA_RS_engine(A = A, Tmat = Tmat, method = "binormamin",
+                 normalize    = normalize,
+                 randomStarts = randomStarts,
+                 orthogonal   = FALSE, call = mc, 
+                 algorithm = algorithm, fwindow = fwindow, ...)			   
+					   }
+
+vgQ.binormamin <- function(L) {
+  p <- nrow(L)
+  m <- ncol(L)
+ 
+  L2    <- L^2
+  u     <- colSums(L2)
+  inv_u <- 1 / u
+ 
+  # Cross-product matrix of squared loadings: N[k, q] = sum_i L_ik^2 * L_iq^2
+  N <- crossprod(L2)
+ 
+  # Outer product of column squared norms: U[k, q] = u_k * u_q
+  U <- outer(u, u)
+ 
+  # Ratio matrix C[k, q] = N[k, q] / U[k, q]
+  C <- N / U
+ 
+  # Objective value (minimization): sum of off-diagonal elements
+  f <- sum(C) - sum(diag(C))
+ 
+  # Vectorized gradient matrix calculation
+  L2_over_u   <- sweep(L2, 2, inv_u, "*")
+  sum_L2_u    <- rowSums(L2_over_u)
+  t1_mat      <- sweep(sum_L2_u - L2_over_u, 2, inv_u, "*")
+ 
+  N_over_u    <- sweep(N, 2, inv_u, "*")
+  sum_N_k_vec <- rowSums(N_over_u) - diag(N_over_u)
+  t2_vec      <- sum_N_k_vec * (inv_u^2)
+ 
+  Gq <- 4 * L * sweep(t1_mat, 2, t2_vec, "-")
+ 
+  list(f = f, Gq = Gq, Method = "Binormamin")
+}
+
 # --- VARIMIN ---
 
 varimin <- function(A, Tmat = NULL, normalize = FALSE,
-                    randomStarts = 0, algorithm = "bb", fwindow = 10, ...) {
+                    randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
   mc <- match.call()
   .GPA_RS_engine(A = A, Tmat = Tmat, method = "varimin",
                  normalize    = normalize,

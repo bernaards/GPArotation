@@ -9,7 +9,7 @@ plot_trajectory <- function(res, factors = c(1, 2), items = NULL, main = NULL) {
 
   # Build main title
   if (is.null(main)) {
-    main_title <- paste("Factor Migration trajectory:", res$method)
+    main_title <- paste("Factor Migration Trajectory:", res$method)
   } else {
     main_title <- main  # "" suppresses title, any string overrides
   }
@@ -535,7 +535,7 @@ plot2fOrthComparison <- function(A, method = "quartimax", items = NULL,
   if (magnify) suppressWarnings(draw_inset(res.leg, traj_leg))
 
   plot(res.leg, "trajectory", items = items, main = "")
-  mtext("Factor 1", side = 1, adj = 0.5, line = 1.9, cex = 0.65, outer = FALSE)
+  #mtext("Factor 1", side = 1, adj = 0.5, line = 1.9, cex = 0.65, outer = FALSE)
   # title(main = paste0("2a: Factor Migration Path"), line = 0.5, cex.main = 0.9, font.main = 3)
 
   # -------------------------------------------------------------------------
@@ -546,7 +546,7 @@ plot2fOrthComparison <- function(A, method = "quartimax", items = NULL,
   if (magnify) suppressWarnings(draw_inset(res.bb,  traj_bb))
   
   plot(res.bb, "trajectory", items = items, main = "")
-    mtext("Factor 1", side = 1, adj = 0.5, line = 1.9, cex =0.65,outer = FALSE)
+  #  mtext("Factor 1", side = 1, adj = 0.5, line = 1.9, cex =0.65,outer = FALSE)
 
   # title(main = paste0("2b: Factor Migration Path"), line = 0.5, cex.main = 0.9, font.main = 3)
   
@@ -558,7 +558,7 @@ plot2fOrthComparison <- function(A, method = "quartimax", items = NULL,
   if (magnify) suppressWarnings(draw_inset(res.cay, traj_cay))
   
   plot(res.cay, "trajectory", items = items, main = "")
-    mtext("Factor 1", side = 1, adj = 0.5, line = 1.9, cex=0.65, outer = FALSE)
+  #  mtext("Factor 1", side = 1, adj = 0.5, line = 1.9, cex=0.65, outer = FALSE)
 
   # title(main = paste0("2c: Factor Migration Path"), line = 0.5, cex.main = 0.9, font.main = 3)
   

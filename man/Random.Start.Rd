@@ -39,10 +39,12 @@
   # Generate a 5 x 5 random orthogonal matrix
   Random.Start(5)
 
-  # Verify orthogonality: t(Q) %*% Q should be the identity matrix
+  # Generate a random orthogonal start matrix
   Q <- Random.Start(4)
-  round(t(Q) \%*\% Q, 10)
 
+  # Verify orthogonality: t(Q) %*% Q should equal the identity matrix
+  stopifnot(isTRUE(all.equal(t(Q) \%*\% Q, diag(4), tolerance = 1e-10)))
+  
   # Use as starting matrix for rotation
   data("Thurstone", package = "GPArotation")
   simplimax(box26, Tmat = Random.Start(3))
@@ -58,11 +60,12 @@
   Stewart, G.W. (1980). The efficient generation of random orthogonal
     matrices with an application to condition estimators.
     \emph{SIAM Journal on Numerical Analysis}, \bold{17}(3), 403--409.
-    doi: 10.1137/0717034
-
-  Mezzadri, F. (2007). How to generate random matrices from the classical
-    compact groups. \emph{Notices of the American Mathematical Society},
-    \bold{54}(5), 592--604. arXiv:math-ph/0609050
+    \doi{10.1137/0717034}
+    
+Mezzadri, F. (2007) How to generate random matrices from the classical
+  compact groups. \emph{Notices of the American Mathematical Society},
+  \bold{54}(5), 592--604.
+  \href{https://arxiv.org/abs/math-ph/0609050}{arXiv:math-ph/0609050}
 }
 \author{Coen A. Bernaards and Robert I. Jennrich
         with some R modifications by Paul Gilbert.

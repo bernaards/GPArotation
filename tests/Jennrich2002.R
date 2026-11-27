@@ -1,20 +1,21 @@
 # test by William Revelle
-# from Jennrich, Psychometrika, 2002, solution for the Thurstone 20 box problem. # Specifying 27 elements to be 0 as discussed in that article (Table 1 at 
+# from Jennrich, Psychometrika, 2002, solution for the Thurstone 20 box problem.
+# Specifying 27 elements to be 0 as discussed in that article (Table 1 at 
 # page 12) and using vgQ.target as revised or vgQ.pst with a W matrix 
 # and Target as specified does not yield the reported solution.  
 # The solution is almost identical for the high loadings but differs slightly
-# for the small loadings.  The two models have a factor congruence of .99 for
+# for the small loadings. The two models have a factor congruence of .99 for
 # all three factors, but do not agree completely.
 
 # Jennrich (2002) apparently was using the oblique rotation option.  
 # When running TargetQ the results are fine, or when running 
-#   the vgQ.pst function with  GPFoblq.
+#   the vgQ.pst function with GPFoblq.
 
-# This a good test case for both TargetQ  
+# This is a good test case for both TargetQ  
 # (It could also be adapted for pst but there is already a test for it.)
 
 require("GPArotation")
-data(Thurstone)   #the 20 box problem
+data(Thurstone)   # loads box20 and box26
 
 #solution reported in Jennrich 2002 
 
@@ -39,10 +40,9 @@ browne <- t(matrix(c(
   -0.025,  0.971,  0.019,
    0.957,  0.061, -0.045,
    0.028,  0.000,  0.976),
- 3,20,dimnames = list(c("B1", "B2", "B3"), NULL)))
+ 3, 20, dimnames = list(c("B1", "B2", "B3"), NULL)))
 
-#a simplified target matrix, with NAs for ? and 0 for 0s.
-#   (compare to pst appproach)
+# a simplified target matrix, with NAs for free and 0 for constrained.
 Target <- t(matrix(c(
    0, NA,  0,
   NA,  0,  0,
@@ -66,24 +66,23 @@ Target <- t(matrix(c(
    0,  0, NA),
  3, 20, dimnames = list(c("T1", "T2", "T3"), NULL)))
 
-v <- targetQ(box20,Target=Target)$loadings
-# THIS ONE WORKS
-#v <- GPFoblq(box20, method ="target", methodArgs = list(Target=Target))$loadings
+v <- targetQ(box20, Target = Target,
+             algorithm = "legacy", fwindow = 1)$loadings
 
-all.ok <- TRUE  
+all.ok <- TRUE
 
-#slightly larger fuzz for comparison with published value.
-# note max(abs(v) - abs(browne))rather than max(abs(v - browne))
+# slightly larger fuzz for comparison with published value.
+# note max(abs(v) - abs(browne)) rather than max(abs(v - browne))
 # as sign change is possible
- if( 10e-4 < max(abs(v) - abs(browne))) {
-    cat("Calculated value is not the same as test value in Jennrich2002. Value:\n")
-    print(v, digits=18)
-    cat("difference:\n")
-    print(v - browne, digits=18)
-    all.ok <- FALSE  
-    } 
+if (10e-4 < max(abs(v) - abs(browne))) {
+  cat("Calculated value is not the same as test value in Jennrich2002. Value:\n")
+  print(v, digits = 18)
+  cat("difference:\n")
+  print(v - browne, digits = 18)
+  all.ok <- FALSE
+}
 
-good <- t(matrix(c( 
+good <- t(matrix(c(
    0.01324194563970146343, -0.99360765277094842407,  0.007265459960371034587,
    0.99121314541487770544, -0.01178320700232154961,  0.000654586020267855506,
    0.01798447315534307256, -0.00266076852016330911,  0.985581004768931734361,
@@ -104,19 +103,17 @@ good <- t(matrix(c(
   -0.02451057644240206557, -0.97122042802717223342,  0.019132901654980147277,
    0.95708220223038309449, -0.06086293722346142188, -0.045050942196376064786,
    0.02797903728304645954,  0.00036458752733534161,  0.976083771686937051726),
- 3,20,dimnames = list(c("B1", "B2", "B3"), NULL)))
+ 3, 20, dimnames = list(c("B1", "B2", "B3"), NULL)))
 
-#tighter fuzz for numerical comparison with previous test value
- if( 10e-12 < max(abs(v - good))) {
-    cat("Calculated value is not the same as previous test value. Value:\n")
-    print(v, digits=18)
-    cat("difference:\n")
-    print(v - good, digits=18)
-    all.ok <- FALSE  
-    } 
+# tighter fuzz for numerical comparison with previous test value
+if (10e-12 < max(abs(v - good))) {
+  cat("Calculated value is not the same as previous test value. Value:\n")
+  print(v, digits = 18)
+  cat("difference:\n")
+  print(v - good, digits = 18)
+  all.ok <- FALSE
+}
 
- 
 cat("tests completed.\n")
 
-
-if (! all.ok) stop("some tests FAILED")
+if (!all.ok) stop("some tests FAILED")

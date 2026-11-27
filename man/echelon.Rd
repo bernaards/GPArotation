@@ -3,10 +3,10 @@
 \alias{echelon}
 \title{Echelon Rotation}
 \usage{
-    echelon(L, reference = seq(NCOL(L)), ...)
+    echelon(A, reference = seq(ncol(A)), ...)
 }
 \arguments{
-    \item{L}{a factor loading matrix.}
+    \item{A}{a factor loading matrix.}
     \item{reference}{integer vector indicating which rows of the loading
          matrix are used to determine the rotation transformation.
          Default uses the first \eqn{k}{k} rows. If the submatrix
@@ -68,23 +68,21 @@
   towards this solution afterwards.
 }
 \examples{
-  data("WansbeekMeijer", package = "GPArotation")
-  fa.unrotated <- factanal(factors = 2, covmat = NetherlandsTV,
-                           rotation = "none")
+data("WansbeekMeijer", package = "GPArotation")
+fa.un <- factanal(factors = 2, covmat = NetherlandsTV,
+                  rotation = "none", n.obs = 2154)
 
-  # Direct call
-  fa.ech <- echelon(fa.unrotated$loadings)
+# Echelon rotation — first k rows as reference (default)
+fa.ech <- echelon(fa.un)
+print(fa.ech)
 
-  # Equivalent via factanal rotation argument
-  fa.ech2 <- factanal(factors = 2, covmat = NetherlandsTV,
-                      rotation = "echelon")
+# Equivalent via factanal rotation argument
+fa.ech2 <- factanal(factors = 2, covmat = NetherlandsTV,
+                    rotation = "echelon")
 
-  # Compare unrotated, echelon, and factanal echelon loadings
-  cbind(loadings(fa.unrotated), loadings(fa.ech), loadings(fa.ech2))
-
-  # Echelon rotation with a different reference set
-  fa.ech3 <- echelon(fa.unrotated$loadings, reference = 6:7)
-  cbind(loadings(fa.unrotated), loadings(fa.ech), loadings(fa.ech3))
+# Echelon rotation with a different reference set
+fa.ech3 <- echelon(fa.un, reference = 6:7)
+print(fa.ech3)
 }
 \seealso{
   \code{\link{eiv}},

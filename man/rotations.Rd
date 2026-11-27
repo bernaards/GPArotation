@@ -28,6 +28,7 @@
 \alias{infomaxQ}
 \alias{mccammon}
 \alias{varimin}
+\alias{binormamin}
 \alias{bifactorT}
 \alias{bifactorQ}
 \alias{lpT}
@@ -35,52 +36,77 @@
 
 \title{Rotations Functions Using Gradient Projection Algorithms}
 \usage{
-    oblimin(A, Tmat=diag(ncol(A)), gam=0, normalize=FALSE, randomStarts=0, ...)
-    quartimin(A, Tmat=diag(ncol(A)), normalize=FALSE, randomStarts=0, ...)
-    targetT(A=NULL, Tmat=diag(ncol(A)), Target=NULL, normalize=FALSE, eps=1e-5, 
-        maxit=1000, randomStarts=0, L=NULL, ...)
-    targetQ(A=NULL, Tmat=diag(ncol(A)), Target=NULL, normalize=FALSE, eps=1e-5, 
-        maxit=1000, randomStarts=0, L=NULL, ...)
-    pstT(A=NULL, Tmat=diag(ncol(A)), W=NULL, Target=NULL, normalize=FALSE, eps=1e-5, 
-        maxit=1000, randomStarts=0, L=NULL, ...)
-    pstQ(A=NULL, Tmat=diag(ncol(A)), W=NULL, Target=NULL, normalize=FALSE, eps=1e-5, 
-        maxit=1000, randomStarts=0, L=NULL, ...)
-    oblimax(A, Tmat=diag(ncol(A)), normalize=FALSE, randomStarts=0, ...)
-    entropy(A, Tmat=diag(ncol(A)), normalize=FALSE, randomStarts=0, ...)
-    quartimax(A, Tmat=diag(ncol(A)), normalize=FALSE, randomStarts=0, ...)
-    Varimax(A, Tmat=diag(ncol(A)), normalize=FALSE, randomStarts=0, ...)
-    simplimax(A, Tmat=diag(ncol(A)), k=nrow(A), normalize=FALSE, randomStarts=0, ...)
-    bentlerT(A, Tmat=diag(ncol(A)), normalize=FALSE, randomStarts=0, ...)
-    bentlerQ(A, Tmat=diag(ncol(A)), normalize=FALSE, randomStarts=0, ...)
-    tandemI(A, Tmat=diag(ncol(A)), normalize=FALSE, randomStarts=0, ...)
-    tandemII(A, Tmat=diag(ncol(A)), normalize=FALSE, randomStarts=0, ...)
-    geominT(A, Tmat=diag(ncol(A)), delta=0.01, normalize=FALSE, randomStarts=0, ...)
-    geominQ(A, Tmat=diag(ncol(A)), delta=0.01, normalize=FALSE, randomStarts=0, ...)
-    bigeominT(A, Tmat=diag(ncol(A)), delta=0.01, normalize=FALSE, randomStarts=0, ...)
-    bigeominQ(A, Tmat=diag(ncol(A)), delta=0.01, normalize=FALSE, randomStarts=0, ...)
-    cfT(A, Tmat=diag(ncol(A)), kappa=0, normalize=FALSE, randomStarts=0, ...)
-    cfQ(A, Tmat=diag(ncol(A)), kappa=0, normalize=FALSE, randomStarts=0, ...)
-    equamax(A, Tmat=diag(ncol(A)), kappa=ncol(A)/(2*nrow(A)), normalize=FALSE,
-        randomStarts=0, ...)
-    parsimax(A, Tmat=diag(ncol(A)), kappa=(ncol(A)-1)/(ncol(A)+nrow(A)-2), 
-        normalize=FALSE, randomStarts=0, ...)
-    infomaxT(A, Tmat=diag(ncol(A)), normalize=FALSE, randomStarts=0, ...)
-    infomaxQ(A, Tmat=diag(ncol(A)), normalize=FALSE, randomStarts=0, ...)
-    mccammon(A, Tmat=diag(ncol(A)), normalize=FALSE, randomStarts=0, ...)
-    varimin(A, Tmat=diag(ncol(A)), normalize=FALSE, randomStarts=0, ...)
-    bifactorT(A, Tmat=diag(ncol(A)), normalize=FALSE, randomStarts=0, ...)
-    bifactorQ(A, Tmat=diag(ncol(A)), normalize=FALSE, randomStarts=0, ...)
-    lpT(A, Tmat=diag(ncol(A)), p=1, normalize=FALSE, eps=1e-05, maxit=1000, 
+    oblimin(A, Tmat = NULL, gam=0, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    quartimin(A, Tmat = NULL, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    targetT(A, Tmat = NULL, Target = NULL, normalize = FALSE, randomStarts = 0, 
+        algorithm = "bb", fwindow = NULL, ...) 
+    targetQ(A, Tmat = NULL, Target = NULL, normalize = FALSE, randomStarts = 0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    pstT(A, Tmat = NULL, W = NULL, Target = NULL, normalize = FALSE,
+        randomStarts = 0, algorithm = "bb", fwindow = NULL, ...)
+    pstQ(A, Tmat = NULL, W = NULL, Target = NULL, normalize = FALSE,
+        randomStarts = 0, algorithm = "bb", fwindow = NULL, ...)
+    oblimax(A, Tmat = NULL, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    entropy(A, Tmat = NULL, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    quartimax(A, Tmat = NULL, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    Varimax(A, Tmat = NULL, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    simplimax(A, Tmat = NULL, k = NULL, normalize=FALSE, 
+        randomStarts=0, algorithm = "bb", fwindow = NULL,...)
+    bentlerT(A, Tmat = NULL, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    bentlerQ(A, Tmat = NULL, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    tandemI(A, Tmat = NULL, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    tandemII(A, Tmat = NULL, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    geominT(A, Tmat = NULL, delta=0.01, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    geominQ(A, Tmat = NULL, delta=0.01, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    bigeominT(A, Tmat = NULL, delta=0.01, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    bigeominQ(A, Tmat = NULL, delta=0.01, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    cfT(A, Tmat = NULL, kappa=0, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    cfQ(A, Tmat = NULL, kappa=0, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    equamax(A, Tmat = NULL, kappa=NULL, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    parsimax(A, Tmat = NULL, kappa=NULL, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    infomaxT(A, Tmat = NULL, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    infomaxQ(A, Tmat = NULL, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    mccammon(A, Tmat = NULL, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    binormamin(A, Tmat = NULL, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    varimin(A, Tmat = NULL, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    bifactorT(A, Tmat = NULL, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    bifactorQ(A, Tmat = NULL, normalize=FALSE, randomStarts=0, 
+        algorithm = "bb", fwindow = NULL, ...)
+    lpT(A, Tmat=diag(ncol(A)), p=1, normalize=FALSE, eps=1e-05, maxit=2000, 
             randomStarts=0, gpaiter=5) 
-    lpQ(A, Tmat=diag(ncol(A)), p=1, normalize=FALSE, eps=1e-05, maxit=1000, 
+    lpQ(A, Tmat=diag(ncol(A)), p=1, normalize=FALSE, eps=1e-05, maxit=2000, 
         randomStarts=0, gpaiter=5)
     }
     
 \arguments{
     \item{A}{an initial loadings matrix to be rotated.}
     \item{Tmat}{initial rotation matrix.}
-    \item{gam}{Obliqueness parameter (\eqn{\gamma} in the mathematical definition).
-          0=Quartimin, .5=Biquartimin, 1=Covarimin.}
+    \item{gam}{See details. Obliqueness parameter (\eqn{\gamma} in the mathematical definition).
+          0=Quartimin, .5=Biquartimin, 1=Covarimin. }
     \item{Target}{rotation target for objective calculation.}
     \item{W}{weighting of each element in target.}
     \item{k}{number of close to zero loadings.}
@@ -91,13 +117,17 @@
          Convergence is assumed when the norm of the gradient is smaller than \code{eps}.
          Default is \code{1e-5}.}
     \item{maxit}{maximum number of iterations passed to \code{GPForth} or \code{GPFoblq} 
-         via \code{...}. Default is \code{1000}.}
-    \item{...}{additional arguments passed to \code{GPForth} or \code{GPFoblq}, 
-         including \code{eps} and \code{maxit}.}
+         via \code{...}. Default is \code{2000}.}
     \item{randomStarts}{parameter passed to optimization routine (GPFRSorth or GPFRSoblq).}
-    \item{L}{provided for backward compatibility in target rotations only. Use A going forward.}
+    \item{algorithm}{Line-search strategy used to calculate step size alpha.}    
+    \item{fwindow}{integer. Number of previous criterion values used in the 
+         non-monotone line search. The default \code{NULL} gives 1 for
+         \code{algorithm = "legacy"} and 10 for \code{"bb"} and \code{"cayley"}.}
     \item{p}{Component-wise \eqn{L^p}{Lp}, where 0 < p \eqn{=<}{=<} 1. }
 	  \item{gpaiter}{Maximum iterations for GPA rotation loop in \eqn{L^p}{Lp} rotation.}
+    \item{...}{additional arguments passed to \code{GPForth} or \code{GPFoblq}, 
+         including \code{eps}, \code{maxit} and \code{control} (see
+         \code{\link{GPForth}}).}
 }
 
 \value{
@@ -159,6 +189,7 @@ Bernaards and Jennrich (2005).
  \code{infomaxT}  \tab orthogonal \tab infomax information criterion \cr
  \code{infomaxQ}  \tab oblique    \tab infomax information criterion \cr
  \code{mccammon}  \tab orthogonal \tab minimizes entropy ratio across factors \cr
+ \code{binormamin}\tab oblique 	  \tab minimizes cross-factor covariation of squared loadings \cr
  \code{varimin}   \tab orthogonal \tab minimizes variance of squared loadings within factors \cr
  \code{bifactorT} \tab orthogonal \tab bifactor; general factor in column 1 \cr
  \code{bifactorQ} \tab oblique    \tab biquartimin; general factor in column 1 \cr
@@ -172,6 +203,12 @@ Bernaards and Jennrich (2005).
  \code{varimax} does Kaiser normalization by default whereas 
  \code{GPArotation::Varimax} does not.
  
+ The argument \code{gam} in oblimin rotation sets obliqueliness. 
+  0=Quartimin, .5=Biquartimin, 1=Covarimin. For an \eqn{m}-factor
+  rotation, values exceeding \eqn{(2m-3)/(m-1)^2} leave the oblimin
+  criterion unbounded below (Jennrich, 1979) and may result in collapsed factors; 
+  \code{oblimin} warns when \code{gam} exceeds this bound.
+      
  The argument \code{kappa} parameterizes the family for the Crawford-Ferguson 
  method. If \code{m} is the number of factors and \code{p} is the number of 
  indicators then \code{kappa} values having special names are \eqn{0=}{0=}Quartimax, 
@@ -186,8 +223,14 @@ Bernaards and Jennrich (2005).
  The argument \code{p} is needed for \eqn{L^p}{Lp} rotation. See 
  \link{Lp rotation} for details on the rotation method.
  
+ \code{update} follows standard R convention — use it to modify arguments 
+ (e.g. \code{randomStarts}, \code{normalize}) not to change the rotation 
+ criterion. To re-rotate with a different criterion, use 
+ \code{GPFRSorth} or \code{GPFRSoblq} with \code{attr(object, "A_unrotated")}.
+
  }  
   \examples{
+  set.seed (2026)
   # For extended examples see the vignettes:
   # vignette("GPA1guide",    package = "GPArotation")
   # vignette("GPA2local",    package = "GPArotation")
@@ -204,8 +247,8 @@ Bernaards and Jennrich (2005).
   data("WansbeekMeijer", package = "GPArotation") # Netherlands TV viewership
   fa.unrotated <- factanal(factors = 2, covmat = NetherlandsTV,
                            normalize = TRUE, rotation = "none")
-  quartimax(loadings(fa.unrotated), normalize = TRUE)
-  geominQ(loadings(fa.unrotated), normalize = TRUE, randomStarts = 100)
+  quartimax(fa.unrotated, normalize = TRUE)
+  geominQ(fa.unrotated, normalize = TRUE, randomStarts = 100)
 
   # --- Passing rotation to factanal ---
   # CCAI:Climate-Friendly Purchasing Choices domain of the Climate Change Action Inventory
@@ -226,13 +269,30 @@ Bernaards and Jennrich (2005).
                        .195, .574, -.030, .807, -.135, .717, .125, .738,
                        .060, .691), byrow = TRUE, ncol = 2)
   trx <- targetT(trGermany, Target = trBritain)
-  round(trx$loadings - trBritain, 3)  # difference from target
+  print(trx$loadings - trBritain, cutoff = 0, digits = 3)  # difference from target
 
+  # Plot discrepancy from target --- steelblue = below target, firebrick = above
+  plot(trx, type = "target", Target = trBritain)
+
+  \donttest{
+  # --- Promax via targetQ, vs. stats::promax ---
+  # targetQ enforces the oblique normalization throughout the fit,
+  # rather than correcting for it afterward as stats::promax does;
+  # this reaches a lower value of the fitting criterion on the
+  # identical target.
+  data("Harman", package = "GPArotation")
+  xv     <- unclass(loadings(Varimax(Harman8)))
+  target <- xv * abs(xv)^(4 - 1)
+  res.pq <- targetQ(Harman8, Target = target)
+  res.pm <- promax(Harman8)
+  sum((unclass(res.pq$loadings) - target)^2)          # targetQ
+  sum((unclass(res.pm$loadings) - target)^2)           # stats::promax
+  
   # --- Partially specified target rotation ---
   # See vignette("GPA1guide", package = "GPArotation") for full context.
-  # Unrotated loadings matrix A and partially specified target SPA
-  # NA entries in SPA are unspecified --- rotation is free there
-  # Numeric entries are the target values the rotation aims towards
+  # Unrotated loadings matrix A and partially specified target SPA.
+  # NA entries in SPA are unspecified --- rotation is free there.
+  # Numeric entries are the target values the rotation aims towards.
   A <- matrix(c(.664, .688, .492, .837, .705, .82, .661, .457, .765, .322,
                 .248, .304, -0.291, -0.314, -0.377, .397, .294, .428,
                 -0.075, .192, .224, .037, .155, -.104, .077, -.488, .009), ncol = 3)
@@ -242,29 +302,44 @@ Bernaards and Jennrich (2005).
   colnames(comparison) <- c("A.F1", "A.F2", "A.F3", "|", "T.F1", "T.F2", "T.F3")
   cat("Unrotated loadings (A) and partially specified target (SPA):\n")
   print(comparison, na.print = "NA")
-  targetT(A, Target = SPA)
 
-  # --- Random starts ---
+  res.t <- targetT(A, Target = SPA)
+  print(res.t)
+
+  # Discrepancy from target --- specified elements only
+  plot(res.t, type = "target", Target = SPA)
+  
+  # --- Random starts and Update calls ---
   # CCAI Climate-Friendly Purchasing Choices domain, 14 items, 3 oblique factors.
   # High factor intercorrelations make oblimin the natural choice.
   # Note: factanal uses MLE extraction; results differ somewhat from
   # PCA-based extraction used in Bi and Barchard (2024).
   data("CCAI", package = "GPArotation")
   fa.unrotated <- factanal(factors = 3, covmat = CCAI_R, n.obs = 461, rotation = "none")
-  oblimin(loadings(fa.unrotated), Tmat = Random.Start(3))  # single random start
-  oblimin(loadings(fa.unrotated), randomStarts = 1)        # equivalent
-  oblimin(loadings(fa.unrotated), randomStarts = 100)      # multiple starts
+  # Single random start via Tmat
+  res.o <- oblimin(fa.unrotated, Tmat = Random.Start(3))
+  res.o <- oblimin(fa.unrotated, randomStarts = 1)  # equivalent using randomStarts = 1
+  res.o <- oblimin(fa.unrotated, randomStarts = 100) # multiple random starts 
+  # Update arguments without re-specifying the full call
+  res.o2 <- update(res.o, randomStarts = 250)  # randomStarts = 250
+  res.o3 <- update(res.o, gam = -0.5) # gam = -0.5, randomStarts = 100
+  res.o4 <- update(res.o, normalize = TRUE) # normalize = TRUE, randomStarts = 100
+   
+  # To change rotation criterion, use A_unrotated directly
+  A <- attr(res.o, "A_unrotated")
+  res.qt <- GPFRSoblq(A, method = "quartimin")
 
   # Directly via factanal call 
   factanal(factors = 3, covmat = CCAI_R, n.obs = 461, rotation = "oblimin",
-      control = list(rotate = list(normalize = TRUE, gam = -0.1, randomStarts = 100)))
-
+      control = list(rotate = list(normalize = TRUE, gam = -0.1, randomStarts = 10)))
+  
   # --- Assessing local minima ---
   # For detailed investigation of local minima across all random starts
   # see vignette("GPA2local", package = "GPArotation").
   data(Thurstone, package = "GPArotation")
   infomaxQ(box26, normalize = TRUE, randomStarts = 150)
   geominQ(box26,  normalize = TRUE, randomStarts = 150)
+  }
 }
 \seealso{
    \code{\link[stats]{factanal}}, 
@@ -280,27 +355,32 @@ Bernaards and Jennrich (2005).
   Bernaards, C.A. and Jennrich, R.I. (2005) Gradient Projection Algorithms
     and Software for Arbitrary Rotation Criteria in Factor Analysis.
     \emph{Educational and Psychological Measurement}, \bold{65}, 676--696.
-    doi: 10.1177/0013164404272507
+    \doi{10.1177/0013164404272507}
   
   Bi, Y. and Barchard, K.A. (2024). Purchasing choices that reduce
   climate change: An exploratory factor analysis.
   \emph{Spectra Undergraduate Research Journal}, \bold{3}(2), 8--14.
-  doi: 10.9741/2766-7227.1028.
+  \doi{10.9741/2766-7227.1028}
     
   Fischer, R., & Fontaine, J. (2010). Methods for investigating structural 
     equivalence. In D. Matsumoto & F. van de Vijver (Eds.), 
     Cross-Cultural Research Methods in Psychology (pp. 179--215). 
-    Cambridge University Press. doi: 10.1017/CBO9780511779381.010
+    Cambridge University Press. \doi{10.1017/CBO9780511779381.010}
 
   Garcia-Garzon, E., Abad, F.J. and Garrido, L.E. (2021). On omega
     hierarchical estimation: A comparison of exploratory bi-factor
     analysis algorithms. \emph{Multivariate Behavioral Research},
     \bold{56}(1), 101--119.
-    doi: 10.1080/00273171.2020.1736977
+	\doi{10.1080/00273171.2020.1736977}
+
+  Jennrich, R.I. (1979). Admissible values of \eqn{\gamma} in direct
+    oblimin rotation. \emph{Psychometrika}, \bold{44}, 173--177.
+    \doi{10.1007/BF02293969}
 
   Jennrich, R.I. and Bentler, P.M. (2011). Exploratory bi-factor analysis.
     \emph{Psychometrika}, \bold{76}(4), 537--549.
-    doi: 10.1007/s11336-011-9218-4
+    \doi{10.1007/s11336-011-9218-4}
+    
 
 For references to individual rotation criteria see
   \code{vignette("GPA1guide", package = "GPArotation")}.  } 

@@ -18,8 +18,9 @@
 \alias{vgQ.cf}
 \alias{vgQ.infomax}
 \alias{vgQ.mccammon}
-\alias{vgQ.bifactor}
+\alias{vgQ.binormamin}
 \alias{vgQ.varimin}
+\alias{vgQ.bifactor}
 \alias{vgQ.lp.wls}
 
 \title{Rotation Criteria: Value and Gradient Functions}
@@ -32,7 +33,7 @@
     vgQ.entropy(L)
     vgQ.quartimax(L)
     vgQ.varimax(L)
-    vgQ.simplimax(L, k=nrow(L))
+    vgQ.simplimax(L, k=nrow(L) * (ncol(L) - 1))
     vgQ.bentler(L)
     vgQ.tandemI(L)
     vgQ.tandemII(L)
@@ -41,6 +42,7 @@
     vgQ.cf(L, kappa=0)
     vgQ.infomax(L)
     vgQ.mccammon(L)
+    vgQ.binormamin(L)
     vgQ.varimin(L)
     vgQ.bifactor(L)
     vgQ.lp.wls(L, W)
@@ -131,8 +133,8 @@
   Bernaards, C.A. and Jennrich, R.I. (2005) Gradient Projection Algorithms
     and Software for Arbitrary Rotation Criteria in Factor Analysis.
     \emph{Educational and Psychological Measurement}, \bold{65}, 676--696.
-    doi: 10.1177/0013164404272507
-    }
+    \doi{10.1177/0013164404272507}
+}
 
 \author{Coen A. Bernaards and Robert I. Jennrich
         with some R modifications by Paul Gilbert.}

@@ -35,7 +35,9 @@ GPFoblq.lp(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE, eps = 1e-05,
   \item{method}{String indicating the rotation objective function.}
   \item{orthogonal}{Logical indicating whether the rotation is orthogonal.}
   \item{convergence}{Logical indicating whether convergence was achieved.
-       Convergence is assessed element-wise using \code{eps} as tolerance.}
+       Convergence is assessed element-wise using \code{eps} as tolerance.
+       If a line search in the inner GPA loop finds no acceptable step, the
+       rotation stops with \code{convergence = FALSE} and a warning.}
   \item{Phi}{Covariance matrix of rotated factors, \code{t(Th) \%*\% Th}.}
 }
 
@@ -122,7 +124,7 @@ produce unexpected results.
   Liu, X., Wallin, G., Chen, Y., and Moustaki, I. (2023). Rotation to
     sparse loadings using \eqn{L^p}{Lp} losses and related inference
     problems. \emph{Psychometrika}, \bold{88}(2), 527--553.
-    doi: 10.1007/s11336-023-09911-y
+    \doi{10.1007/s11336-023-09911-y}
 }
 
 \author{Xinyi Liu, with minor modifications for GPArotation by C. Bernaards.}

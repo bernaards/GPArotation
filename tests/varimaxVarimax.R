@@ -1,11 +1,7 @@
 # Also see the first test in rotations.R
 # compares varimax to Varimax to 0.001 discrepancy
 
- Sys.getenv("R_LIBS")
- library()
  require("GPArotation")
- search()
- Sys.info()
 
 ### note that this is a slightly lower bar than other tests
 ### to correct for the built-in varimax function working differently
@@ -26,10 +22,10 @@ sortFac <- function(x){  # Based on Fungible faSort
   x 
 } 
 data(Thurstone, package="GPArotation")
-yv1 <- varimax(box20, normalize = FALSE, eps = 1e-7) #built-in R
+yv1 <- varimax(box26, normalize = FALSE, eps = 1e-7) #built-in R
 names(yv1) <- c("loadings","Th")
 yv1 <- sortFac(yv1)
-yv2 <- sortFac(Varimax(box20, normalize = FALSE, maxit = 10000, eps = 1e-7)) #GPArotation version
+yv2 <- sortFac(Varimax(box26, normalize = FALSE, maxit = 10000, eps = 1e-7)) #GPArotation version
 # yv.diff <- unclass(yv1$loadings) - unclass(yv2$loadings)
 # max(abs(yv.diff))
 
@@ -38,7 +34,7 @@ yv2 <- sortFac(Varimax(box20, normalize = FALSE, maxit = 10000, eps = 1e-7)) #GP
     cat("Calculated varimax is not the same as Varimax:\n")
     # print(yv2$loadings, digits=18)
     cat("difference:\n")
-    print(yv1$loadings - yv2$loadings, digits=18)
+    print(unclass(yv1$loadings - yv2$loadings), digits=18)
     all.ok <- FALSE  
     } 
 

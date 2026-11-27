@@ -1,3 +1,109 @@
+Changes in GPArotation version 2027.1-1:
+
+  o Removed safe inverse for oblique rotation as it may result in loadings
+    that show converged solutions that are inappropriate. Replaced with 
+    updated error catching for collapsed factors. Tests added.
+
+  o GPForth and GPFoblq: a trial step is now accepted only if it satisfies
+    the line search condition. The step size is halved at most
+    control$max_halvings times (default 10). If no acceptable step is
+    found, the algorithm
+    stops with a warning and convergence = FALSE,
+    and the returned loadings, rotation matrix and criterion value refer
+    to the last accepted iterate. Previously the last trial step was
+    accepted regardless. The .legacy functions are unchanged.
+
+  o The Cayley update (algorithm = "cayley") now uses alpha/4 instead of
+    alpha/2, so that a Cayley step agrees with the SVD step to first order.
+    Previously the Cayley step was twice as large for the same alpha.
+    Iteration paths with algorithm = "cayley" differ from earlier versions.
+
+  o The default for fwindow is now NULL, which gives fwindow = 1 for
+    algorithm = "legacy" and fwindow = 10 for "bb" and "cayley". In
+    versions 2026.6-1 to 2026.8-2, algorithm = "legacy" without fwindow
+    used fwindow = 10. Results for "bb" and "cayley" are unchanged.
+
+  o GPForth and GPFoblq now stop with an error for an unrecognized
+    algorithm instead of silently using "bb". The algorithm name is
+    case-insensitive throughout.
+
+  o GPForth and GPFoblq return nEval, the number of criterion and
+    gradient evaluations.
+
+  o GPForth and GPFoblq have a new argument control, a list with alpha0
+    (starting step size, default 1) and max_halvings (maximum number of
+    halvings of the step size in one line search, default 10). control
+    can also be passed through GPFRSorth, GPFRSoblq and the rotation
+    functions. The returned object includes alpha, the step size of the
+    last accepted step, and lineSearchFailed, TRUE if the algorithm
+    stopped because no trial step was accepted.
+
+  o Lp rotation (lpT, lpQ): the step size is carried from one inner GPA
+    call to the next. Previously every inner call restarted the step size
+    search, which for p < 1 often needed more than 10 halvings. A failed
+    inner line search is no longer reported as convergence: the rotation
+    stops with convergence = FALSE and a warning. A warning is also given
+    when the outer loop reaches maxit.
+
+  o Random starts: the best converged start is returned. If no start
+    converged, the best start without collapsed factors is returned with
+    a warning; an error is given only if every start collapsed. Failed
+    starts are reported once in a single summary warning.
+
+  o Updates to the manual throughout, including plot.GPArotation.
+
+  o Added warning to oblimin rotation when choice of gam may result in 
+    unbounded criterion value and collapsed factors. 
+
+  o Updates to tests.
+
+Changes in GPArotation version 2026.8-2:
+
+  o Changes to tests only. No new functionality.
+
+Changes in GPArotation version 2026.8-1:
+
+  o Changes to tests only. No new functionality.
+
+  o Correction to Cureton-Mulaik normalization. Added a note in Vignette.
+
+  o Updated default k in simplimax to nrow(A) * (ncol(A) - 1).
+
+Changes in GPArotation version 2026.7-1:
+
+  o Changes to tests only. No new functionality.
+
+  o box20 restored to package data (Thurstone). It was inadvertently
+    removed in 2026.1-1 and has been reinstated for backward compatibility.
+    
+Changes in GPArotation version 2026.6-1:
+
+  o Barzilai-Borwein step size (algorithm = "bb") with non-monotone line search 
+    (fwindow = 10) is now the default for all rotation criteria. The Cayley 
+    transform retraction (algorithm = "cayley") is available for orthogonal 
+    rotations as an alternative to the SVD projection. Set 
+    algorithm = "legacy" for exact reproducibility of older version results.
+  
+  o updated print summary functions to be more aligned with factanal print.
+    Loadings matrices now are class loadings to use base R print.loadings 
+    functionality. Output includes AUC and FSI per factor, and summary() 
+    adds hyperplane counts and Hoffman, Gini, and Bentler simplicity indices.
+    
+  o Output of rotations now include correlation matrix and number of 
+    observations if available from factanal. Factor correlation matrix
+    included as attr-object attribute to loadings matrix, and unrotated 
+    factor loadings are included as attr to the GPArotation object.
+  
+  o Cureton-Mulaik normalization added as normalize = "CM" option in all
+    rotation functions. Kaiser normalization can now also be specified
+    explicitly as normalize = "Kaiser" in addition to normalize = TRUE.
+    
+  o GriffithMulaik dataset added: 24-variable interpersonal personality
+    trait correlation matrix (n = 523) as reported in Mulaik (2018). 
+    
+  o box20 has been removed from the package data; box20 is retained internally 
+    in tests/Jennrich2002.R for exact reproducibility of Jennrich (2002) examples.
+
 Changes in GPArotation version 2026.4-1:
 
   o Comprehensive code cleanup across all functions including GPForth,

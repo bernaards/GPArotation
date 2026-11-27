@@ -3,11 +3,7 @@
 #  by Coen A. Bernaards and Robert I. Jennrich
 #  Website: http://www.stat.ucla.edu/research
 
- Sys.getenv("R_LIBS")
- library()
  require("GPArotation")
- search()
- Sys.info()
 
 
 fuzz <- 1e-5 # using  eps=1e-5 these tests do not do better than this
@@ -24,7 +20,7 @@ qHarman2 <- quartimax(Harman8)
     cat("Calculated value is not the same as test value in test Harman 1. Value:\n")
     print(qHarman$loadings, digits=18)
     cat("difference:\n")
-    print(qHarman$loadings - qHarman2$loadings, digits=18)
+    print(unclass(qHarman$loadings - qHarman2$loadings), digits=18)
     all.ok <- FALSE  
     } 
 
@@ -58,7 +54,7 @@ qHarman2 <- quartimax(Harman8)
     cat("Calculated value is not the same as test value in test Harman 2. Value:\n")
     print(qHarman$loadings, digits=18)
     cat("difference:\n")
-    print(qHarman$loadings - tst, digits=18)
+    print(unclass(qHarman$loadings - tst), digits=18)
     all.ok <- FALSE  
     } 
 
@@ -95,7 +91,7 @@ qminHarman2 <- quartimin(Harman8)
     cat("Calculated value is not the same as test value in test Harman 4. Value:\n")
     print(qminHarman$loadings, digits=18)
     cat("difference:\n")
-    print(qminHarman$loadings - qminHarman2$loadings, digits=18)
+    print(unclass(qminHarman$loadings - qminHarman2$loadings), digits=18)
     all.ok <- FALSE  
     } 
 
@@ -128,7 +124,7 @@ qminHarman2 <- quartimin(Harman8)
     cat("Calculated value is not the same as test value in test Harman 5. Value:\n")
     print(qminHarman$loadings, digits=18)
     cat("difference:\n")
-    print(qminHarman$loadings - tst, digits=18)
+    print(unclass(qminHarman$loadings - tst), digits=18)
     all.ok <- FALSE  
     } 
 

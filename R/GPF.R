@@ -1,3 +1,30 @@
+.GPA_control <- function(control) {
+  # Defaults and checks for the control argument of GPForth and GPFoblq.
+  #   alpha0       : starting step size (positive number, default 1).
+  #                  Callers that run GPA repeatedly from the previous
+  #                  solution (lpT, lpQ) pass the alpha returned by the
+  #                  previous call.
+  #   max_halvings : maximum number of halvings of the step size in one
+  #                  line search (non-negative integer, default 10).
+  ctrl <- list(alpha0 = 1, max_halvings = 10L)
+  if (is.null(control)) return(ctrl)
+  if (!is.list(control) || is.null(names(control)) || any(names(control) == ""))
+    stop("control must be a named list.", call. = FALSE)
+  unknown <- setdiff(names(control), names(ctrl))
+  if (length(unknown))
+    stop("unknown control element(s): ", paste(unknown, collapse = ", "),
+         ". Valid: alpha0, max_halvings.", call. = FALSE)
+  ctrl[names(control)] <- control
+  a <- ctrl$alpha0
+  if (!is.numeric(a) || length(a) != 1 || !is.finite(a) || a <= 0)
+    stop("control$alpha0 must be a single positive number.", call. = FALSE)
+  m <- ctrl$max_halvings
+  if (!is.numeric(m) || length(m) != 1 || !is.finite(m) || m < 0 || m != round(m))
+    stop("control$max_halvings must be a single non-negative integer.", call. = FALSE)
+  ctrl$max_halvings <- as.integer(m)
+  ctrl
+}
+
 GPForth <- function(A,
                     Tmat       = diag(ncol(A)),
                     normalize  = FALSE,
@@ -6,7 +33,8 @@ GPForth <- function(A,
                     method     = "varimax",
                     methodArgs = NULL,
                     algorithm  = "bb",
-                    fwindow    = 10) {
+                    fwindow    = NULL,
+                    control    = NULL) {
   # Gradient Projection Algorithm for orthogonal rotation (Bernaards & Jennrich, 2005).
   #
   # Args:
@@ -18,6 +46,9 @@ GPForth <- function(A,
   #   method     : Rotation criterion, e.g. "varimax", "quartimin" (default "varimax")
   #   methodArgs : Additional arguments passed to the vgQ criterion function
   #   algorithm  : Algorithm used for step size alpha
+  #   control    : optional list with alpha0 (starting step size, default 1)
+  #                and max_halvings (maximum halvings of the step size per
+  #                line search, default 10); see .GPA_control()
   #   fwindow    : width of the non-monotone line search
   #
   # Returns:
@@ -27,7 +58,9 @@ GPForth <- function(A,
   #     Table       - iteration history (iter, f, log10(gradient norm), alpha)
   #     method      - method label from criterion function
   #     orthogonal  - TRUE (orthogonal rotation)
-  #     convergence - TRUE if converged within maxit
+  #     convergence - TRUE if converged within maxit (FALSE if the line
+  #                   search found no acceptable step)
+  #     nEval       - number of criterion/gradient evaluations
   #     Gq          - final gradient matrix
 
   # --- Accept factanal object ---
@@ -48,26 +81,34 @@ GPForth <- function(A,
 
   A_unrotated <- A
 
-  # --- validation ---
+  # --- Validation ---
   algorithm <- tolower(algorithm)
-  if (!(algorithm %in% c("legacy", "bb", "cayley"))){
-    # fallback to package default without crashing
-    algorithm <- "bb"
-    }
-  # ensure fwindow is an integer even if the user passed NULL directly
+  if (!(algorithm %in% c("legacy", "bb", "cayley")))
+    stop("Invalid algorithm choice. Please select from: legacy, bb, cayley",
+         call. = FALSE)
+  # fwindow = NULL (default): 1 for legacy (monotone, Jennrich 2001),
+  # 10 for bb and cayley (non-monotone)
   if (is.null(fwindow)) fwindow <- ifelse(algorithm == "legacy", 1, 10)
+  fwindow <- max(1, round(fwindow))
+  ctrl    <- .GPA_control(control)
 
   # --- Initialization ---
   Tinit  <- Tmat
   vgQfun <- paste("vgQ", method, sep = ".")
-  alpha  <- 1
+  alpha  <- ctrl$alpha0
+  alpha_last <- alpha          # step size of the last accepted step
   Tmat_prev <- NULL
   Gp_prev    <- NULL
   L      <- A %*% Tmat
   VgQ    <- do.call(vgQfun, append(list(L), methodArgs))
+  nEval  <- 1L                 # number of criterion/gradient evaluations
   f      <- VgQ$f
   G      <- crossprod(A, VgQ$Gq)
-  VgQt   <- do.call(vgQfun, append(list(L), methodArgs))
+  VgQt   <- VgQ                # value at the start, in case Tmat is already a solution
+  ls_failed <- FALSE
+  # At most max_halvings halvings of alpha per iteration (default 10, as in
+  # Jennrich 2001, 2002); 11 trial steps in total.
+  max_halvings <- ctrl$max_halvings
   Table  <- matrix(NA_real_, nrow = maxit + 1, ncol = 4,
                    dimnames = list(NULL, c("iter", "f", "log10(s)", "alpha")))
 
@@ -87,12 +128,13 @@ GPForth <- function(A,
     if (algorithm %in% c("bb", "cayley") && !is.null(Tmat_prev)) {
       dT       <- Tmat - Tmat_prev
       dGp      <- Gp    - Gp_prev
-      bb_denom <- sum(dGp^2)
-      if (bb_denom > 0){
-        # alpha <- abs(sum(dT * dGp) / bb_denom) # alternate BB
-        alpha <- sum(dT^2) / abs(sum(dT * dGp))  # standard BB
-        alpha <- max(1e-10, min(alpha, 20))}
-        # BB sets alpha directly - enter line search without doubling
+      bb_denom <- abs(sum(dT * dGp))
+      if (bb_denom > 1e-14) {
+        alpha <- sum(dT^2) / bb_denom              # standard BB
+        alpha <- max(1e-10, min(alpha, 20))
+      }
+      # BB sets alpha directly - enter line search without doubling;
+      # if the denominator is ~0, the previous alpha is kept
     } else {
       alpha <- 2 * alpha  # original behaviour
     }
@@ -100,37 +142,58 @@ GPForth <- function(A,
     fwindow_range <- max(1, (iter + 1) - fwindow + 1):(iter + 1)
     target_f <- max(Table[fwindow_range ,2], na.rm = TRUE)
 
-    # Line search
-    for (i in 0:10) {
+    # --- Line search ---
+    # Trial values are kept separate from the current state and copied
+    # over only when a step is accepted.
+    if (algorithm == "cayley") {
+      W <- Gp %*% t(Tmat) - Tmat %*% t(Gp)
+      I <- diag(ncol(Tmat))
+    }
+    accepted <- FALSE
+    for (i in 0:max_halvings) {
       if (algorithm == "cayley") {
-        # --- CAYLEY (The Curve) ---
-        W <- Gp %*% t(Tmat) - Tmat %*% t(Gp)
-        I <- diag(ncol(Tmat))
-        X_inv <- solve(I + (alpha / 2) * W)
-        Tmatt <- X_inv %*% (I - (alpha / 2) * W) %*% Tmat
+        # Cayley retraction. Since W %*% Tmat = 2 Gp, the factor alpha/4
+        # makes the step agree with the SVD step, Tmat - alpha * Gp, to
+        # first order in alpha.
+        Tmat_try <- solve(I + (alpha / 4) * W, (I - (alpha / 4) * W) %*% Tmat)
       } else {
-        # --- SVD (The Snap-Back) ---
-        X     <- Tmat - alpha * Gp
-        UDV   <- svd(X)
-        Tmatt <- UDV$u %*% t(UDV$v)
+        # SVD retraction
+        UDV      <- svd(Tmat - alpha * Gp)
+        Tmat_try <- UDV$u %*% t(UDV$v)
       }
-      L     <- A %*% Tmatt
-      VgQt  <- do.call(vgQfun, append(list(L), methodArgs))
-      if ((target_f - VgQt$f) > 0.5 * s^2 * alpha) 
+      L_try   <- A %*% Tmat_try
+      VgQ_try <- do.call(vgQfun, append(list(L_try), methodArgs))
+      nEval   <- nEval + 1L
+      if ((target_f - VgQ_try$f) > 0.5 * s^2 * alpha) {
+        accepted   <- TRUE
+        alpha_last <- alpha
         break
+      }
       alpha <- alpha / 2
     }
 
+    # No acceptable step: stop with the current (consistent) state
+    if (!accepted) {
+      ls_failed <- TRUE
+      break
+    }
+
     Tmat_prev <- Tmat
-    Gp_prev    <- Gp
-    Tmat <- Tmatt
-    f    <- VgQt$f
-    G    <- crossprod(A, VgQt$Gq)
+    Gp_prev   <- Gp
+    Tmat      <- Tmat_try
+    L         <- L_try
+    VgQt      <- VgQ_try
+    f         <- VgQt$f
+    G         <- crossprod(A, VgQt$Gq)
   }
   
   # --- Convergence check ---
   convergence <- (s < eps)
-  if (iter == maxit && !convergence) {
+  if (ls_failed) {
+    warning("GPForth: line search found no acceptable step at iteration ",
+            iter, " (s = ", signif(s, 4), ", target eps = ", eps, ").\n",
+            "Stopping early; convergence = FALSE.", call. = FALSE)
+  } else if (iter == maxit && !convergence) {
     conv_gap <- paste0("Algorithm stopped at s = ", signif(s, 4),
                        " (target eps = ", eps, ").")
     suggestion <- if (algorithm == "legacy")
@@ -167,6 +230,9 @@ GPForth <- function(A,
     convergence = convergence,
     algorithm   = algorithm,
     fwindow     = fwindow,
+    nEval       = nEval,
+    alpha       = alpha_last,
+    lineSearchFailed = ls_failed,
     Gq          = VgQt$Gq,
     n.obs       = n.obs,
     correlation = correlation
@@ -176,8 +242,6 @@ GPForth <- function(A,
   r
 }
 
-
-
 GPFoblq <- function(A,
                     Tmat       = diag(ncol(A)),
                     normalize  = FALSE,
@@ -186,7 +250,8 @@ GPFoblq <- function(A,
                     method     = "quartimin",
                     methodArgs = NULL,
                     algorithm  = "bb",
-                    fwindow    = 10) {
+                    fwindow    = NULL,
+                    control    = NULL) {
   # Gradient Projection Algorithm for oblique rotation (Bernaards & Jennrich, 2005).
   #
   # Args:
@@ -198,6 +263,9 @@ GPFoblq <- function(A,
   #   method     : Rotation criterion, e.g. "quartimin" (default "quartimin")
   #   methodArgs : Additional arguments passed to the vgQ criterion function
   #   algorithm  : Algorithm used for step size alpha
+  #   control    : optional list with alpha0 (starting step size, default 1)
+  #                and max_halvings (maximum halvings of the step size per
+  #                line search, default 10); see .GPA_control()
   #   fwindow    : width of the non-monotone line search
   #
   # Returns:
@@ -208,12 +276,11 @@ GPFoblq <- function(A,
   #     Table       - iteration history (iter, f, log10(gradient norm), alpha)
   #     method      - method label from criterion function
   #     orthogonal  - FALSE (oblique rotation)
-  #     convergence - TRUE if converged within maxit
-  #     Gq          - final gradient matrix  
-  #     n.obs       - n.obs from factanal;  NULL if not from factanal
+  #     convergence - TRUE if converged within maxit without factor collapse
+  #     Gq          - final gradient matrix
+  #     n.obs       - n.obs from factanal; NULL if not from factanal
   #     correlation - correlation matrix from factanal; NULL if not from factanal
-  singularity_warning <- FALSE
-  
+
   # --- Accept factanal object ---
   extracted   <- .extract_A(A)
   A           <- extracted$A
@@ -232,47 +299,47 @@ GPFoblq <- function(A,
 
   A_unrotated <- A
 
-  # --- Safe inverse ---
-  safe_inverse <- function(X) {
-    tryCatch(
-      solve(X),
-      error = function(e) {
-        assign("singularity_warning", TRUE, envir = parent.frame(n = 2))
-        s_svd <- svd(X)
-        tol   <- sqrt(.Machine$double.eps)
-        d_inv <- ifelse(s_svd$d > tol, 1 / s_svd$d, 0)
-        s_svd$v %*% diag(d_inv) %*% t(s_svd$u)
-      }
-    )
-  }
-  
-  # --- validation ---
+  # --- Validation ---
+  algorithm <- tolower(algorithm)
   if (algorithm == "cayley")
     stop("algorithm = \"cayley\" is only available for orthogonal rotation. ",
          "Use GPForth or an orthogonal rotation wrapper.", call. = FALSE)
-  algorithm <- tolower(algorithm)
-  if (!(algorithm %in% c("legacy", "bb"))){
-    # fallback to package default without crashing
-    algorithm <- "bb"
-    }
-         
-  # ensure fwindow is an integer even if the user passed NULL directly
-  if (is.null(fwindow)) fwindow <- ifelse(algorithm == "legacy", 1, 10)  
+  if (!(algorithm %in% c("legacy", "bb")))
+    stop("Invalid algorithm choice for oblique rotation. ",
+         "Please select from: legacy, bb", call. = FALSE)
+
+  # fwindow = NULL (default): 1 for legacy (monotone, Jennrich 2002),
+  # 10 for bb (non-monotone)
+  if (is.null(fwindow)) fwindow <- ifelse(algorithm == "legacy", 1, 10)
+  fwindow <- max(1, round(fwindow))
+  ctrl    <- .GPA_control(control)
 
   # --- Initialization ---
-  Tinit    <- Tmat
-  vgQfun   <- paste("vgQ", method, sep = ".")
-  alpha    <- 1
+  # Check initial Tmat is invertible
+  Tmat_inv <- tryCatch(
+    solve(Tmat),
+    error = function(e)
+      stop("GPFoblq: initial Tmat is singular and cannot be inverted.\n",
+           "Supply a non-singular starting matrix.", call. = FALSE)
+  )
+
+  Tinit     <- Tmat
+  vgQfun    <- paste("vgQ", method, sep = ".")
+  alpha     <- ctrl$alpha0
+  alpha_last <- alpha          # step size of the last accepted step
   Tmat_prev <- NULL
-  Gp_prev    <- NULL
-  Tmat_inv <- safe_inverse(Tmat)
-  L        <- A %*% t(Tmat_inv)
-  VgQ      <- do.call(vgQfun, append(list(L), methodArgs))
-  f        <- VgQ$f
-  G        <- -t(t(L) %*% VgQ$Gq %*% Tmat_inv)
-  VgQt     <- do.call(vgQfun, append(list(L), methodArgs))
-  Table    <- matrix(NA_real_, nrow = maxit + 1, ncol = 4,
-                     dimnames = list(NULL, c("iter", "f", "log10(s)", "alpha")))
+  Gp_prev   <- NULL
+  L         <- A %*% t(Tmat_inv)
+  VgQ       <- do.call(vgQfun, append(list(L), methodArgs))
+  f         <- VgQ$f
+  nEval     <- 1L              # number of criterion/gradient evaluations
+  G         <- -t(t(L) %*% VgQ$Gq %*% Tmat_inv)
+  VgQt      <- VgQ             # value at the start, in case Tmat is already a solution
+  ls_failed <- FALSE           # TRUE if no acceptable step was found
+  ls_singular <- FALSE         # TRUE if every trial step was singular
+  max_halvings <- ctrl$max_halvings   # see GPForth
+  Table     <- matrix(NA_real_, nrow = maxit + 1, ncol = 4,
+                      dimnames = list(NULL, c("iter", "f", "log10(s)", "alpha")))
 
   # --- Main loop ---
   for (iter in 0:maxit) {
@@ -285,52 +352,97 @@ GPFoblq <- function(A,
     if (s < eps) break
 
     # --- Barzilai-Borwein step size ---
-    if (algorithm == "bb"  && !is.null(Tmat_prev)) {
+    if (algorithm == "bb" && !is.null(Tmat_prev)) {
       dT       <- Tmat - Tmat_prev
-      dGp       <- Gp   - Gp_prev
-      bb_denom <- sum(dGp^2)
-      if (bb_denom > 0){
-        # alpha <- abs(sum(dT * dGp) / bb_denom) # alternate BB
-        alpha <- sum(dT^2) / abs(sum(dT * dGp))  # standard BB
-        alpha <- max(1e-10, min(alpha, 20))}
-        # BB sets alpha directly - enter line search without doubling
+      dGp      <- Gp   - Gp_prev
+      bb_denom <- abs(sum(dT * dGp))
+      if (bb_denom > 1e-14) {
+        alpha <- sum(dT^2) / bb_denom              # standard BB
+        alpha <- max(1e-10, min(alpha, 20))
+      }
+      # if the denominator is ~0, the previous alpha is kept
     } else {
-      alpha <- 2 * alpha  # original behaviour
+      alpha <- 2 * alpha
     }
-   
-    fwindow_range <- max(1, (iter + 1) - fwindow + 1):(iter + 1)
-    target_f <- max(Table[fwindow_range ,2], na.rm = TRUE)
 
-    # Line search
-    for (i in 0:10) {
-      X         <- Tmat - alpha * Gp
-      v         <- 1 / sqrt(colSums(X^2))
-      Tmatt     <- X %*% diag(v)
-      Tmatt_inv <- safe_inverse(Tmatt)
-      L         <- A %*% t(Tmatt_inv)
-      VgQt      <- do.call(vgQfun, append(list(L), methodArgs))
-      if ((target_f - VgQt$f) > 0.5 * s^2 * alpha) 
+    fwindow_range <- max(1, (iter + 1) - fwindow + 1):(iter + 1)
+    target_f      <- max(Table[fwindow_range, 2], na.rm = TRUE)
+
+    # --- Line search ---
+    # Trial values are kept separate from the current state and copied
+    # over only when a step is accepted. Singular trial steps are
+    # rejected (alpha halved and retried) rather than substituting a
+    # pseudo-inverse.
+    accepted  <- FALSE
+    n_regular <- 0L
+    for (i in 0:max_halvings) {
+      X        <- Tmat - alpha * Gp
+      Tmat_try <- X %*% diag(1 / sqrt(colSums(X^2)))
+
+      Tinv_try <- tryCatch(solve(Tmat_try), error = function(e) NULL)
+      if (is.null(Tinv_try)) {
+        alpha <- alpha / 2
+        next
+      }
+      n_regular <- n_regular + 1L
+
+      L_try   <- A %*% t(Tinv_try)
+      VgQ_try <- do.call(vgQfun, append(list(L_try), methodArgs))
+      nEval   <- nEval + 1L
+      if ((target_f - VgQ_try$f) > 0.5 * s^2 * alpha) {
+        accepted   <- TRUE
+        alpha_last <- alpha
         break
-      alpha     <- alpha / 2
+      }
+      alpha <- alpha / 2
+    }
+
+    # No acceptable step: stop with the current (consistent) state
+    if (!accepted) {
+      ls_failed   <- TRUE
+      ls_singular <- (n_regular == 0L)
+      break
     }
 
     Tmat_prev <- Tmat
-    Gp_prev    <- Gp
-    Tmat <- Tmatt
-    f    <- VgQt$f
-    G    <- -t(t(L) %*% VgQt$Gq %*% Tmatt_inv)
+    Gp_prev   <- Gp
+    Tmat      <- Tmat_try
+    Tmat_inv  <- Tinv_try
+    L         <- L_try
+    VgQt      <- VgQ_try
+    f         <- VgQt$f
+    G         <- -t(t(L) %*% VgQt$Gq %*% Tmat_inv)
   }
 
-  # --- Convergence check with smart diagnostics ---
+  # --- Convergence and collapse check ---
   convergence <- (s < eps)
-  if (iter == maxit && !convergence) {
-    Phi     <- t(Tmat) %*% Tmat
-    max_cor <- max(abs(Phi[lower.tri(Phi)]))
-    conv_gap <- paste0("Algorithm stopped at s = ", signif(s, 4),
-                       " (target eps = ", eps, ").")
+  Phi         <- t(Tmat) %*% Tmat
+  max_cor     <- if (ncol(Tmat) > 1)
+                   max(abs(Phi[lower.tri(Phi)])) else 0
+
+  # Factor collapse: detected regardless of convergence status.
+  # When factors collapse (|phi_ij| ~ 1), the rotation identity
+  # A = L t(T) is violated and results are meaningless.
+  if (max_cor > 0.999) {
+    warning("GPFoblq: factors have collapsed (max |phi_ij| = ",
+            round(max_cor, 4), ").\n",
+            "The rotation identity A = L t(T) is violated ",
+            "and results are not trustworthy.\n",
+            "This almost always indicates factor over-extraction. ",
+            "Try reducing the number of extracted factors.",
+            call. = FALSE)
+    convergence <- FALSE
+  } else if (ls_failed) {
+    warning("GPFoblq: line search found no acceptable step at iteration ",
+            iter, if (ls_singular) " (all trial steps were singular)",
+            " (s = ", signif(s, 4), ", target eps = ", eps, ").\n",
+            "Stopping early; convergence = FALSE.", call. = FALSE)
+  } else if (iter == maxit && !convergence) {
+    conv_gap   <- paste0("Algorithm stopped at s = ", signif(s, 4),
+                         " (target eps = ", eps, ").")
     suggestion <- if (algorithm == "legacy")
       "Consider: increase maxit or try algorithm = \"bb\" with fwindow = 10."
-    else if (algorithm == "bb")
+    else
       "Consider: increase maxit or increase fwindow."
     if (max_cor > 0.85) {
       warning("Convergence not obtained in GPFoblq. ", maxit, " iterations used.\n",
@@ -355,7 +467,6 @@ GPFoblq <- function(A,
   dimnames(L) <- dimnames(A)
 
   # --- covariance attribute for print.loadings ---
-  Phi <- t(Tmat) %*% Tmat
   class(L) <- "loadings"
   attr(L, "covariance") <- Phi
 
@@ -372,6 +483,9 @@ GPFoblq <- function(A,
     convergence = convergence,
     algorithm   = algorithm,
     fwindow     = fwindow,
+    nEval       = nEval,
+    alpha       = alpha_last,
+    lineSearchFailed = ls_failed,
     Gq          = VgQt$Gq,
     n.obs       = n.obs,
     correlation = correlation
@@ -380,6 +494,7 @@ GPFoblq <- function(A,
   class(r) <- "GPArotation"
   r
 }
+
 
 
 ###########################################################################

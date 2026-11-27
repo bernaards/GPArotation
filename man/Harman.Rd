@@ -39,7 +39,8 @@
   \code{\link{rotations}},
   \code{\link{Thurstone}},
   \code{\link{WansbeekMeijer}},
-  \code{\link{CCAI}}
+  \code{\link{CCAI}},
+  \code{\link{GriffithMulaik}}  
 }
 \examples{
   data(Harman, package = "GPArotation")

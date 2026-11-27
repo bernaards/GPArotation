@@ -5,12 +5,6 @@
 # Following examples are from SPSS
 # See https://psych.unl.edu/psycrs/statpage/pc_rot.pdf
 
-Sys.getenv("R_LIBS")
-library()
-require("GPArotation")
-search()
-Sys.info()
-
 require("stats")  
 require("GPArotation")  
 

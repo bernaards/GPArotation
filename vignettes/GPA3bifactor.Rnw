@@ -1,4 +1,6 @@
 %\VignetteIndexEntry{Bifactor Rotation and Reliability Coefficients}
+%\VignetteEngine{utils::Sweave}
+%\VignetteEncoding{UTF-8}
 %\VignettePackage{GPArotation}
 %\VignetteDepends{GPArotation}
 %\VignetteKeyword{factor rotation}
@@ -11,17 +13,17 @@
 \usepackage{amsmath}
 \bibliographystyle{apa}
 \usepackage{natbib}
-\usepackage{geometry}
+\usepackage[margin=0.7in, letterpaper]{geometry}
 \geometry{letterpaper}
 
 \begin{document}
 
 \SweaveOpts{eval=TRUE, echo=TRUE, results=hide, fig=FALSE}
-\begin{Scode}{echo=FALSE, results=hide}
+<<echo=FALSE, results=hide>>=
 options(continue="  ")
 pdf.options(pointsize = 8)
 library("GPArotation")
-\end{Scode}
+@
 
 \begin{center}
 \section*{Bifactor Rotation and Reliability Coefficients \\ ~~\\
@@ -31,7 +33,7 @@ library("GPArotation")
 Author: Coen A. Bernaards
 \end{center}
 
-Bifactor models represent a factor structure where each item loads on
+\noindent Bifactor models represent a factor structure where each item loads on
 one general factor that influences all items, plus at most one
 group-specific factor. They are widely used in scale development and
 psychometric research to investigate the relative contributions of
@@ -66,7 +68,7 @@ solution. Use \texttt{sortLoadings = FALSE} when printing to preserve
 the general factor in column 1 --- the default sorting by variance
 explained may reorder the factors and obscure the bifactor structure.
 
-\begin{Scode}{results=verbatim}
+<<results=verbatim>>=
 data("WansbeekMeijer", package = "GPArotation")
 fa.unrotated <- factanal(factors = 3, covmat = NetherlandsTV,
                          rotation = "none")
@@ -81,7 +83,7 @@ print(res.bifQ, sortLoadings = FALSE, digits = 3)
 
 # Structure matrix for oblique solution
 summary(res.bifQ, Structure = TRUE)
-\end{Scode}
+@
 
 The pattern matrix from \texttt{bifactorT} shows loadings on the
 general factor (column 1) and group factors (remaining columns).
@@ -113,32 +115,26 @@ where $\lambda_{gi}$ are the general factor loadings, $\lambda_{sij}$
 are the group factor loadings, and $\theta_{ii} = 1 - \sum_j
 \lambda_{ij}^2$ are the model-implied unique variances.
 
-\begin{Scode}
+<<>>=
 omega_h <- function(bifactor_result) {
-  # Compute omega hierarchical from a GPArotation bifactor solution.
-  # Args:
-  #   bifactor_result : a GPArotation object from bifactorT or bifactorQ
   L     <- loadings(bifactor_result)
-  lg    <- L[, 1]       # general factor loadings
-  Ls    <- L[, -1]      # group factor loadings
-  theta <- 1 - rowSums(L^2)  # model-implied unique variances
+  lg    <- L[, 1]
+  Ls    <- L[, -1]
+  theta <- 1 - rowSums(L^2)
   sum(lg)^2 / (sum(lg)^2 + sum(Ls^2) + sum(theta))
 }
 
-# Omega total: proportion of total score variance due to all common factors.
-# Requires the observed or population correlation matrix R.
 omega_t <- function(bifactor_result, R) {
   L     <- loadings(bifactor_result)
   R_hat <- L %*% t(L)
   sum(R_hat) / sum(R)
 }
 
-# Coefficient alpha from a correlation matrix
 alpha_coef <- function(R) {
   k <- nrow(R)
   k / (k - 1) * (1 - sum(diag(R)) / sum(R))
 }
-\end{Scode}
+@
 
 The denominator of $\omega_h$ partitions total score variance into
 three components: variance due to the general factor, variance due to
@@ -157,13 +153,13 @@ To illustrate how $\omega_h$ varies with the relative strength of the
 general and group factors, we construct two population correlation
 matrices with known bifactor structure.
 
-In Example 1, the general factor is strong (loadings of 0.7) and the
-group factors are weak (loadings of 0.2). In Example 2, the general
+In example 1 below, the general factor is strong (loadings of 0.7) and the
+group factors are weak (loadings of 0.2). In Example 2 below, the general
 factor is weaker (loadings of 0.3) and the group factors are stronger
 (loadings of 0.6). Both examples use 12 items and 3 group factors of
 4 items each.
 
-\begin{Scode}
+<<>>=
 # Example 1: Strong general factor (loadings .7), weak group factors (.2)
 lambda_g1  <- rep(0.7, 12)
 lambda_s1a <- c(rep(0.2, 4), rep(0.0, 8))
@@ -189,9 +185,9 @@ diag(R2) <- 1
 
 fa2  <- factanal(factors = 4, covmat = R2, rotation = "none")
 bif2 <- bifactorT(loadings(fa2))
-\end{Scode}
+@
 
-\begin{Scode}{results=verbatim}
+<<results=verbatim>>=
 cat("Example 1 - Strong general factor:\n")
 cat("  alpha   =", round(alpha_coef(R1), 3), "\n")
 cat("  omega_t =", round(omega_t(bif1, R1), 3), "\n")
@@ -201,7 +197,7 @@ cat("Example 2 - Weaker general factor:\n")
 cat("  alpha   =", round(alpha_coef(R2), 3), "\n")
 cat("  omega_t =", round(omega_t(bif2, R2), 3), "\n")
 cat("  omega_h =", round(omega_h(bif2), 3), "\n")
-\end{Scode}
+@
 
 The three coefficients address related but distinct questions:
 
@@ -227,8 +223,8 @@ The three coefficients address related but distinct questions:
 \end{itemize}
 
 The gap $\omega_t - \omega_h$ represents the proportion of total score
-variance that may be attributable to group-specific factors. In Example
-1 this gap is small, suggesting the group factors add little beyond the
+variance that may be attributable to group-specific factors. In Example~1
+this gap is small, suggesting the group factors add little beyond the
 general factor and the scale may be reasonably close to unidimensional.
 In Example 2 the gap is larger, which could suggest the group factors
 are contributing meaningfully and that subscale scores might be worth
@@ -265,27 +261,27 @@ see the examples in \texttt{?CCAI} for the complete code.
 
 \subsection*{Data}
 
-\begin{Scode}
+<<>>=
 data("CCAI", package = "GPArotation")
-\end{Scode}
+@
 
-\begin{Scode}{results=verbatim}
+<<results=verbatim>>=
 cat("Range of observed correlations:\n")
 cat("  Min:", round(min(CCAI_R[lower.tri(CCAI_R)]), 3), "\n")
 cat("  Max:", round(max(CCAI_R[lower.tri(CCAI_R)]), 3), "\n")
-\end{Scode}
+@
 
 \subsection*{Bifactor Rotation}
 
 We extract three unrotated factors from the observed correlation
 matrix and apply \texttt{bifactorT}:
 
-\begin{Scode}{results=verbatim}
-fa_unrotated <- factanal(factors = 3, covmat = CCAI_R, 
+<<results=verbatim>>=
+fa_unrotated <- factanal(factors = 3, covmat = CCAI_R,
          n.obs = 461, rotation = "none")
 bif <- bifactorT(loadings(fa_unrotated))
 print(bif, sortLoadings = FALSE, digits = 3)
-\end{Scode}
+@
 
 The general factor (Factor 1) loadings range from 0.444 to 0.854
 across all 14 items. Only one item --- Item 2 (``Use
@@ -303,13 +299,13 @@ group factors is consistent with the high $\omega_h$ of 0.946 calculated below.
 
 \subsection*{Reliability Coefficients}
 
-\begin{Scode}{results=verbatim}
+<<results=verbatim>>=
 cat("alpha   =", round(alpha_coef(CCAI_R), 3), "\n")
 cat("omega_t =", round(omega_t(bif, CCAI_R), 3), "\n")
 cat("omega_h =", round(omega_h(bif), 3), "\n")
 cat("gap (omega_t - omega_h) =",
     round(omega_t(bif, CCAI_R) - omega_h(bif), 3), "\n")
-\end{Scode}
+@
 
 All three coefficients are high and close to each other. The small
 gap between $\omega_t$ and $\omega_h$ ($\approx$ 0.019) could suggest
@@ -318,7 +314,7 @@ general factor.
 
 \subsection*{Partitioning Total Score Variance}
 
-\begin{Scode}
+<<>>=
 omega_h_by_group <- function(bifactor_result, R) {
   L     <- loadings(bifactor_result)
   lg    <- L[, 1]
@@ -334,11 +330,11 @@ omega_h_by_group <- function(bifactor_result, R) {
   cat("  Total (omega_t):   ",
       round(omega_t(bifactor_result, R), 3), "\n")
 }
-\end{Scode}
+@
 
-\begin{Scode}{results=verbatim}
+<<results=verbatim>>=
 omega_h_by_group(bif, CCAI_R)
-\end{Scode}
+@
 
 The partition may be informative here. Approximately 94.6\% of total
 score variance could be attributable to the general factor, with the
@@ -409,11 +405,6 @@ omega coefficients and their interpretation see \cite{reise2012}.
 The \texttt{psych} package provides additional tools for bifactor
 analysis and reliability estimation, including \texttt{omega()} for
 computing omega coefficients directly from a correlation matrix.
-
-For the main \texttt{GPArotation} usage guide see
-\texttt{vignette("GPA1guide", package = "GPArotation")}.
-For local minima diagnostics see
-\texttt{vignette("GPA2local", package = "GPArotation")}.
 
 
 \begin{thebibliography}{}

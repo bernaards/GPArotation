@@ -3,13 +3,24 @@
 #  by Coen A. Bernaards and Robert I. Jennrich
 #  Website: http://www.stat.ucla.edu/research
 
- Sys.getenv("R_LIBS")
- library()
  require("GPArotation")
- search()
- Sys.info()
 
  data("Thurstone", package="GPArotation") 
+ 
+# box20 removed from package data in 2027 --- defined locally here
+# for exact reproducibility of Jennrich (2002) and Thurstone examples.
+box20 <- structure(c(
+   0.659,  0.725,  0.665,  0.869,  0.834,  0.836,  0.856,
+   0.848,  0.861,  0.880,  0.889,  0.875,  0.667,  0.717,
+   0.634,  0.936,  0.966,  0.625,  0.702,  0.664, -0.736,
+   0.180,  0.537, -0.209,  0.182,  0.519, -0.452, -0.426,
+   0.416, -0.341, -0.417,  0.485, -0.725,  0.246,  0.501,
+   0.257, -0.239, -0.720,  0.112,  0.536,  0.138, -0.656,
+   0.500, -0.443,  0.508,  0.152, -0.269,  0.320, -0.299,
+  -0.354,  0.436, -0.093,  0.109, -0.619,  0.522,  0.165,
+  -0.083,  0.166, -0.650,  0.488),
+  dim = c(20L, 3L))
+  
  if (!exists("box20")) stop("Test data not found. Testing stopped.")
 
 fuzz <- 1e-5 
@@ -19,14 +30,14 @@ all.ok <- TRUE
 # The matrix box20 is the initial loading matrix from Thurstone's box problem.
             
 # This takes a lot of iterations to converge at a higher tolerance
-qbox20 <- quartimax(box20, eps=1e-5)
-qbox20G <- GPForth(box20, Tmat=diag(1,3), method="quartimax", eps=1e-5)
+qbox20 <- quartimax(box20, eps=1e-5, algorithm="legacy",fwindow=1)
+qbox20G <- GPForth(box20, Tmat=diag(1,3), method="quartimax", eps=1e-5, algorithm="legacy",fwindow=1)
 
  if( fuzz < max(abs(qbox20$loadings - qbox20G$loadings))) {
     cat("Calculated value is not the same as test value in test Thurstone 1. Value:\n")
-    print(qbox20$loadings - qbox20G$loadings, digits=18)
+    print(unclass(qbox20$loadings - qbox20G$loadings), digits=18)
     cat("difference:\n")
-    print(qbox20$loadings - tst, digits=18)
+    print(unclass(qbox20$loadings - tst), digits=18)
     all.ok <- FALSE  
     } 
 
@@ -59,9 +70,9 @@ qbox20G <- GPForth(box20, Tmat=diag(1,3), method="quartimax", eps=1e-5)
  
  if( fuzz < max(abs(qbox20$loadings - tst ))) {
     cat("Calculated value is not the same as test value in test Thurstone 2. Value:\n")
-    print(qbox20$loadings, digits=18)
+    print(unclass(qbox20$loadings), digits=18)
     cat("difference:\n")
-    print(qbox20$loadings - tst, digits=18)
+    print(unclass(qbox20$loadings - tst), digits=18)
     all.ok <- FALSE  
     } 
 
@@ -89,22 +100,22 @@ plot(seq(length(sal)), sal)
 
  if( fuzz < max(abs(loadings(qbox20) - box20 %*% qbox20$Th ))) {
     cat("Calculated value is not the same as test value in test Thurstone 4. Value:\n")
-    print(loadings(qbox20), digits=18)
+    print(unclass(loadings(qbox20)), digits=18)
     cat("difference:\n")
-    print(loadings(qbox20) - box20 %*% qbox20$Th, digits=18)
+    print(unclass(loadings(qbox20)) - box20 %*% qbox20$Th, digits=18)
     all.ok <- FALSE  
     } 
 
 
             
 qminbox20G <- GPFoblq(box20, Tmat=diag(1,3), method="quartimin", eps=1e-5)
-qminbox20  <- quartimin(box20, eps=1e-5)
+qminbox20  <- quartimin(box20, eps=1e-5, algorithm="legacy",fwindow=1)
 
  if( fuzz < max(abs(loadings(qminbox20) - qminbox20G$loadings))) {
     cat("Calculated value is not the same as test value in test Thurstone 5. Value:\n")
-    print(qminbox20G$loadings , digits=18)
+    print(unclass(qminbox20G$loadings), digits=18)
     cat("difference:\n")
-    print(loadings(qminbox20) - qminbox20G$loadings, digits=18)
+    print(unclass(loadings(qminbox20)) - unclass(qminbox20G$loadings), digits=18)
     all.ok <- FALSE  
     } 
 
@@ -137,9 +148,9 @@ qminbox20  <- quartimin(box20, eps=1e-5)
  
  if( fuzz < max(abs(qminbox20G$loadings - tst ))) {
     cat("Calculated value is not the same as test value in test Thurstone 6. Value:\n")
-    print(qminbox20G$loadings, digits=18)
+    print(unclass(qminbox20G$loadings), digits=18)
     cat("difference:\n")
-    print(qminbox20G$loadings - tst, digits=18)
+    print(unclass(qminbox20G$loadings - tst), digits=18)
     all.ok <- FALSE  
     } 
 
@@ -175,16 +186,16 @@ qminbox20  <- quartimin(box20, eps=1e-5)
  #compare quartimin rotation of the initial loading matrix box20.
    if( fuzz < max(abs(qminbox20G$loadings - box20 %*% solve(t(qminbox20G$Th))))) {
     cat("Calculated value is not the same as test value in test Thurstone 9. Value:\n")
-    print(qminbox20G$loadings, digits=18)
+    print(unclass(qminbox20G$loadings), digits=18)
     cat("difference:\n")
-    print(qminbox20G$loadings - box20 %*% solve(t(qminbox20G$Th)), digits=18)
+    print(unclass(qminbox20G$loadings) - box20 %*% solve(t(qminbox20G$Th)), digits=18)
     all.ok <- FALSE  
     } 
 
  data("box26", package="GPArotation") 
  if (!exists("box26")) stop("Test data box26 not found. Testing stopped.")
 
-qbox26  <- GPForth(box26, Tmat=diag(1,3), method="quartimax", eps=1e-5)
+qbox26  <- GPForth(box26, Tmat=diag(1,3), method="quartimax", eps=1e-5, algorithm="legacy",fwindow=1)
 
  tst <- t(matrix(c(
    0.6245197355925140581, -0.2708954695931116152,  0.7151983951389878635,
@@ -217,9 +228,9 @@ qbox26  <- GPForth(box26, Tmat=diag(1,3), method="quartimax", eps=1e-5)
  
  if( fuzz < max(abs(qbox26$loadings - tst ))) {
     cat("Calculated value is not the same as test value in test Thurstone 10. Value:\n")
-    print(qbox26$loadings, digits=18)
+    print(unclass(qbox26$loadings), digits=18)
     cat("difference:\n")
-    print(qbox26$loadings - tst, digits=18)
+    print(unclass(qbox26$loadings - tst), digits=18)
     all.ok <- FALSE  
     } 
 
@@ -240,7 +251,8 @@ qbox26  <- GPForth(box26, Tmat=diag(1,3), method="quartimax", eps=1e-5)
     } 
 
 
-qminbox26 <- GPFoblq(box26, Tmat=diag(1,3), method="quartimin", eps=1e-5)
+# qminbox26 <- GPFoblq(box26, Tmat=diag(1,3), method="quartimin", eps=1e-5) #original
+qminbox26 <- GPFoblq(box26, Tmat=diag(1,3), method="quartimin", eps=1e-5, algorithm = "legacy", fwindow = 1) #update May 2026
 
  tst <- t(matrix(c(
    0.6088436426802223966, -0.2567107018725688361,  0.7213648290819488773,
@@ -273,9 +285,9 @@ qminbox26 <- GPFoblq(box26, Tmat=diag(1,3), method="quartimin", eps=1e-5)
  
  if( fuzz < max(abs(qminbox26$loadings - tst ))) {
     cat("Calculated value is not the same as test value in test Thurstone 12. Value:\n")
-    print(qminbox26$loadings, digits=18)
+    print(unclass(qminbox26$loadings), digits=18)
     cat("difference:\n")
-    print(qminbox26$loadings - tst, digits=18)
+    print(unclass(qminbox26$loadings - tst), digits=18)
     all.ok <- FALSE  
     } 
 
@@ -311,11 +323,6 @@ qminbox26 <- GPFoblq(box26, Tmat=diag(1,3), method="quartimin", eps=1e-5)
     all.ok <- FALSE  
     } 
 
-
-
-cat("tests completed.\n")
-
-if (! all.ok) stop("some tests FAILED")
 
 
 cat("tests completed.\n")

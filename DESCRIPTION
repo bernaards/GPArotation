@@ -1,5 +1,5 @@
 Package: GPArotation
-Version: 2026.4-1
+Version: 2027.1-1
 Title: Gradient Projection Factor Rotation
 Authors@R: c(
     person("Coen", "Bernaards", email = "cab.gparotation@gmail.com", role = c("aut", "cre")),
@@ -15,5 +15,6 @@ Description: Gradient projection algorithms for orthogonal and oblique rotation
     <doi:10.1177/0013164404272507>.
 License: GPL (>= 2)
 URL: https://cran.r-project.org/package=GPArotation
-Imports: stats
+Imports: stats,grDevices,graphics, utils
+VignetteBuilder: utils
 LazyData: yes

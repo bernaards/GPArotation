@@ -4,7 +4,7 @@
 require("GPArotation")
 
 f3 <- structure(c(0, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 0, 1, 0,0),
-      .Dim = c(6L, 3L), .Dimnames = list(NULL, c("PC1", "PC2", "PC3")))
+      dim = c(6L, 3L), dimnames = list(NULL, c("PC1", "PC2", "PC3")))
 
 f3
 

@@ -4,11 +4,7 @@
 #   2. Sorting produces identical output regardless of starting point
 #   3. factanal built-in rotation agrees with GPArotation two-step (R >= 4.5.1)
 
-Sys.getenv("R_LIBS")
-library()
 require("GPArotation")
-search()
-Sys.info()
 
 require("stats")
 require("GPArotation")
@@ -27,10 +23,10 @@ athl <- matrix(c(
 # minimum, allowing us to test that sorting produces identical output
 # regardless of starting point.
 set.seed(238)
-z1 <- quartimin(athl, Tmat = Random.Start(3))
+z1 <- quartimin(athl, Tmat = Random.Start(3), algorithm = "legacy", fwindow = 1)
 
 set.seed(46)
-z2 <- quartimin(athl, Tmat = Random.Start(3))
+z2 <- quartimin(athl, Tmat = Random.Start(3), algorithm = "legacy", fwindow = 1)
 
 # --- Before sorting: z1 and z2 should differ ---
 if (fuzz > max(abs(z1$loadings - z2$loadings))) {

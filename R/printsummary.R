@@ -208,8 +208,8 @@ print.summary.GPArotation <- function(x, cutoff = 0.1, ...) {
 
  # Always show in summary if available
   if (!is.null(x$algorithm) && !is.null(x$fwindow)) {
-   cat("Algorithm:", x$algorithm, " |  fwindow:", x$fwindow,
-      " |  Iterations:", nrow(x$Table) - 1, "\n")
+   cat("Algorithm:", x$algorithm, " |  fwindow:", x$fwindow, "\n")
+  ##    " |  Iterations:", nrow(x$Table) - 1, "\n")
   }
      
   # --- Random start diagnostics ---

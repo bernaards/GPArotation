@@ -1,4 +1,6 @@
 %\VignetteIndexEntry{Assessing Local Minima in Factor Rotation}
+%\VignetteEngine{utils::Sweave}
+%\VignetteEncoding{UTF-8}
 %\VignettePackage{GPArotation}
 %\VignetteDepends{GPArotation}
 %\VignetteKeyword{factor rotation}
@@ -10,16 +12,15 @@
 \usepackage{hyperref}
 \bibliographystyle{apa}
 \usepackage{natbib}
-\usepackage{geometry}
-\geometry{letterpaper}
+\usepackage[margin=0.7in, letterpaper]{geometry}
 
 \begin{document}
 
 \SweaveOpts{eval=TRUE, echo=TRUE, results=hide, fig=FALSE}
-\begin{Scode}{echo=FALSE, results=hide}
+<<echo=FALSE, results=hide>>=
 options(continue="  ")
 pdf.options(pointsize = 8)
-\end{Scode}
+@
 
 \begin{center}
 \section*{Assessing Local Minima in Factor Rotation \\ ~~\\
@@ -54,17 +55,13 @@ For background on local minima in factor rotation, see \cite{nguwall} and
 package. It is a companion utility intended for diagnostic use. Load it
 alongside \texttt{GPArotation}:
 
-\begin{Scode}
+<<>>=
 library("GPArotation")
 
 GPFallMinima <- function(A, method = "quartimin", orthogonal = FALSE,
-                         randomStarts = 100, eps = 1e-5, maxit = 1000,
+                         randomStarts = 100, eps = 1e-5, maxit = 2000,
                          normalize = FALSE, methodArgs = NULL,
                          minimumInclusion = 2) {
-  # Runs multiple random starts and returns ALL distinct local minima,
-  # not just the global minimum. Non-converged starts are discarded.
-  # Minima found fewer than minimumInclusion times are excluded.
-  # Minima are sorted by frequency (most common first).
 
   engine <- if (orthogonal) GPForth else GPFoblq
 
@@ -84,7 +81,6 @@ GPFallMinima <- function(A, method = "quartimin", orthogonal = FALSE,
     all_res[[i]]  <- res
   }
 
-  # Discard non-converged starts
   converged_idx <- which(Qconverged)
   nConverged    <- length(converged_idx)
 
@@ -94,11 +90,9 @@ GPFallMinima <- function(A, method = "quartimin", orthogonal = FALSE,
   Qvalues_conv <- Qvalues[converged_idx]
   all_res_conv <- all_res[converged_idx]
 
-  # Bin converged criterion values into equivalence classes
   Q_round  <- round(Qvalues_conv / eps) * eps
   Q_unique <- unique(Q_round)
 
-  # Build one representative solution per unique minimum
   minima <- vector("list", length(Q_unique))
   for (j in seq_along(Q_unique)) {
     idx        <- which(Q_round == Q_unique[j])
@@ -112,11 +106,9 @@ GPFallMinima <- function(A, method = "quartimin", orthogonal = FALSE,
     )
   }
 
-  # Sort by count (most common first)
   ord    <- order(sapply(minima, `[[`, "count"), decreasing = TRUE)
   minima <- minima[ord]
 
-  # Filter out minima found fewer than minimumInclusion times
   keep   <- sapply(minima, `[[`, "count") >= minimumInclusion
   minima <- minima[keep]
 
@@ -124,7 +116,6 @@ GPFallMinima <- function(A, method = "quartimin", orthogonal = FALSE,
     stop("No minima found with count >= minimumInclusion (", minimumInclusion,
          "). Consider reducing minimumInclusion or increasing randomStarts.")
 
-  # Summary data frame
   f_values <- sapply(minima, `[[`, "f")
   f_global <- min(f_values)
 
@@ -161,7 +152,7 @@ print.GPFallMinima <- function(x, ...) {
   cat("Access full solutions via $minima[[i]]$result\n")
   invisible(x)
 }
-\end{Scode}
+@
 
 
 %-------------------------------------------------------------------
@@ -192,6 +183,7 @@ print.GPFallMinima <- function(x, ...) {
 Non-converged starts are always discarded before analysis. The
 \texttt{proportion} column in the summary is calculated over converged
 starts only, so proportions sum to 1.
+
 %-------------------------------------------------------------------
 \section*{Example: Simplimax on CCAI Climate-Friendly Purchasing Choices Data}
 %-------------------------------------------------------------------
@@ -209,10 +201,10 @@ in their stability. Oblimin rotation is highly stable on these data ---
 all 200 random starts converge to the same solution. Simplimax, by
 contrast, reveals a highly complex landscape:
 
-\begin{Scode}{results=verbatim}
+<<results=verbatim>>=
 library("GPArotation")
 data("CCAI", package = "GPArotation")
-fa_unrotated <- factanal(factors = 3, covmat = CCAI_R, 
+fa_unrotated <- factanal(factors = 3, covmat = CCAI_R,
       n.obs = 461, rotation = "none")
 A <- loadings(fa_unrotated)
 
@@ -228,7 +220,7 @@ res_ccai <- GPFallMinima(A, method = "simplimax",
                          normalize = TRUE,
                          minimumInclusion = 2)
 res_ccai
-\end{Scode}
+@
 
 The contrast is striking. Oblimin converges reliably to a single
 solution on these data. Simplimax reveals 16 distinct local minima,
@@ -247,44 +239,36 @@ permutations or sign flips of the same solution.
 %-------------------------------------------------------------------
 \section*{Examining Individual Solutions}
 %-------------------------------------------------------------------
-Each element of \texttt{res\_ccai\$minima} contains a full \texttt{GPArotation}
-object in \texttt{result}, so the standard \texttt{print} and
-\texttt{summary} methods work directly.
 
-\begin{Scode}{results=verbatim}
+Each element of \texttt{res\_ccai\$minima} contains a full
+\texttt{GPArotation} object in \texttt{result}, so the standard
+\texttt{print} and \texttt{summary} methods work directly.
+
+<<results=verbatim>>=
 # Print the most common solution
 print(res_ccai$minima[[1]]$result)
-\end{Scode}
+@
 
-Accessing any specific solution is straightforward. For example, to print
-the solution corresponding to row 3 of the summary table:
-
-\begin{Scode}{results=verbatim}
+<<results=verbatim>>=
 # Print solution in row 3 of the summary
 print(res_ccai$minima[[3]]$result, digits = 2)
-\end{Scode}
+@
 
-More generally, to print the solution in row \texttt{i}:
-
-\begin{Scode}{results=verbatim}
+<<results=verbatim>>=
 i <- 3
 print(res_ccai$minima[[i]]$result, digits = 2)
-\end{Scode}
+@
 
-The row number in the summary table corresponds directly to the index in
-\texttt{res\_ccai\$minima}. Row 1 is always the most common solution, and the
-global minimum is identified by \texttt{res\_ccai\$summary\$isGlobal}.
-
-\begin{Scode}{results=verbatim}
-# Print the global minimum using the GPArotation S3 print method
+<<results=verbatim>>=
+# Print the global minimum
 global <- which(res_ccai$summary$isGlobal)
 print(res_ccai$minima[[global]]$result, digits = 2)
-\end{Scode}
+@
 
-\begin{Scode}{results=verbatim}
+<<results=verbatim>>=
 # Summary with structure matrix for oblique solution
 summary(res_ccai$minima[[global]]$result, Structure = TRUE, digits = 2)
-\end{Scode}
+@
 
 Solutions with small \texttt{deltaF} values may produce loading matrices
 that are very similar to the global minimum after sorting. Solutions with
@@ -300,12 +284,7 @@ retained minima at once. Each line represents one distinct solution.
 Lines that overlap closely indicate practically equivalent solutions;
 lines that diverge indicate qualitatively different solutions.
 
-The following plotting function is also used in the main \texttt{GPA1guide}
-vignette. It is reproduced here so that this vignette is self-contained.
-
-First define the plotting function:
-
-\begin{Scode}
+<<>>=
 plotSortedLoadings <- function(..., labels = NULL, col = NULL,
                                 main = "Sorted Absolute Loadings",
                                 ylab = "Absolute loading",
@@ -342,17 +321,15 @@ plotSortedLoadings <- function(..., labels = NULL, col = NULL,
          bty = "n")
   invisible(sorted_loadings)
 }
-\end{Scode}
+@
 
-Then plot all retained minima:
-
-\begin{Scode}{fig=TRUE}
+<<fig=TRUE>>=
 do.call(plotSortedLoadings,
         c(lapply(res_ccai$minima, function(x) x$result),
           list(labels = paste0("Min ", res_ccai$summary$minimum,
                                " (f=", round(res_ccai$summary$f, 4),
                                ", n=", res_ccai$summary$count, ")"))))
-\end{Scode}
+@
 
 Lines that are visually indistinguishable correspond to solutions that
 are practically equivalent regardless of their \texttt{deltaF}. Lines
@@ -366,21 +343,18 @@ that merit substantive interpretation.
 
 \begin{itemize}
 
-  \item \textbf{How many random starts?} For criteria that tend to have many local minima, 500
-        or more starts are recommended. The goal is for the proportions
-        in the summary to stabilize --- if running 1000 instead of 500
-        starts changes the proportions substantially, more starts are
-        needed. 
+  \item \textbf{How many random starts?} For criteria that tend to have
+        many local minima, 100 or more starts are recommended. The goal
+        is for the proportions in the summary to stabilize.
 
   \item \textbf{Setting minimumInclusion.} With 100 starts, a value of
         2 is reasonable. With 500 starts, use 5 or 10. The goal is to
         distinguish genuine local minima from numerical noise.
 
-  \item \textbf{Interpreting deltaF.} There is no universal threshold
-        for what constitutes a ``meaningful'' difference in criterion
-        value. Solutions with \texttt{deltaF} $< 0.001$ are typically
-        negligible. Solutions with \texttt{deltaF} $> 0.01$ may
-        produce visibly different loading patterns.
+  \item \textbf{Interpreting deltaF.} Solutions with
+        \texttt{deltaF} $< 0.001$ are typically negligible. Solutions
+        with \texttt{deltaF} $> 0.01$ may produce visibly different
+        loading patterns.
 
   \item \textbf{When the global minimum has low proportion.} If the
         global minimum is found by fewer than 20\% of converged starts,

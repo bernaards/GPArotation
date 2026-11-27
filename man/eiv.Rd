@@ -4,10 +4,10 @@
 
 \title{Errors-in-Variables Rotation}
 \usage{
-    eiv(L, identity = seq(NCOL(L)), ...)
+    eiv(A, identity = seq(ncol(A)), ...)
 }
 \arguments{
-    \item{L}{a factor loading matrix.}
+    \item{A}{a factor loading matrix.}
     \item{identity}{integer vector indicating which rows of the loading
          matrix should form an identity matrix. Default uses the first
          \eqn{k}{k} rows. If inverting the submatrix indicated by
@@ -69,26 +69,33 @@
   One use of this parameterization is obtaining good starting values for
   subsequent rotation, though it may seem counterintuitive to rotate
   towards this solution afterwards.
+  
+  Note that the rotated loadings for non-identity rows may be large in
+  magnitude and should not be interpreted as standard factor loadings.
+  \eqn{\Phi}{Phi} is the factor covariance matrix
+  \eqn{L_1 L_1^T}{L1 \%*\% t(L1)} and is not a correlation matrix —
+  diagonal values are not constrained to 1.
 }
 \examples{
-  data("WansbeekMeijer", package = "GPArotation")
-  fa.unrotated <- factanal(factors = 2, covmat = NetherlandsTV,
-                           rotation = "none")
+data("WansbeekMeijer", package = "GPArotation")
+fa.un <- factanal(factors = 2, covmat = NetherlandsTV,
+                  rotation = "none")
 
-  # Direct call
-  fa.eiv <- eiv(fa.unrotated$loadings)
+# Eiv rotation: items 1 and 2 define the identity
+fa.eiv <- eiv(fa.un)
 
-  # Equivalent via factanal rotation argument
-  fa.eiv2 <- factanal(factors = 2, covmat = NetherlandsTV,
-                      rotation = "eiv")
+# Equivalent via factanal rotation argument
+fa.eiv2 <- factanal(factors = 2, covmat = NetherlandsTV,
+                    rotation = "eiv")
 
-  # Compare unrotated, eiv, and factanal eiv loadings
-  cbind(loadings(fa.unrotated), loadings(fa.eiv), loadings(fa.eiv2))
+# Rotated loadings
+print(fa.eiv)
 
-  # Eiv rotation with a different identity set
-  fa.eiv3 <- eiv(fa.unrotated$loadings, identity = 6:7)
-  cbind(loadings(fa.unrotated), loadings(fa.eiv), loadings(fa.eiv3))
+# Eiv rotation with a different identity set (items 6 and 7)
+fa.eiv3 <- eiv(fa.un, identity = 6:7)
+print(fa.eiv3)
 }
+
 \seealso{
   \code{\link{echelon}},
   \code{\link{rotations}},
@@ -98,10 +105,12 @@
 \references{
 
   \enc{Hägglund}{Haggland}, G. (1982). Factor analysis by instrumental
-    variables methods. \emph{Psychometrika}, \bold{47}, 209--222.
+    variables methods. \emph{Psychometrika}, \bold{47}, 209--222. 
+    \doi{10.1007/BF02296276}
 
-  Lewin-Koh, S.C. and Amemiya, Y. (2003). Heteroscedastic factor analysis.
-    \emph{Biometrika}, \bold{90}, 85--97.
+Lewin-Koh, S.C. and Amemiya, Y. (2003) Heteroscedastic factor analysis.
+  \emph{Biometrika}, \bold{90}(1), 85--97.
+  \doi{10.1093/biomet/90.1.85}
 
   Wansbeek, T. and Meijer, E. (2000). \emph{Measurement Error and
     Latent Variables in Econometrics}. North-Holland.

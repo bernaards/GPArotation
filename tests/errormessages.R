@@ -1,10 +1,6 @@
 # Tests to ensure single-factor models produce appropriate errors.
 
-Sys.getenv("R_LIBS")
-library()
 require("GPArotation")
-search()
-Sys.info()
 
 all.ok <- TRUE
 

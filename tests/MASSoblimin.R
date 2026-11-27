@@ -1,9 +1,5 @@
 
- Sys.getenv("R_LIBS")
- library()
  require("GPArotation")
- search()
- Sys.info()
 
 #require("stats")  
 
@@ -48,9 +44,10 @@ all.ok <- TRUE
 
   # differences with MASS here are a bit more than might be expected,
   # but there is already a difference before rotation.
-  (oblirot <- oblimin(loadings(ability.FA)))
+  (oblirot <- oblimin(loadings(ability.FA), algorithm = "legacy", fwindow = 1))  # update algorithm May 2026
 
-  obli2 <- factanal(factors = 2, covmat = ability.cov, rotation="oblimin")
+  obli2 <- factanal(factors = 2, covmat = ability.cov, rotation="oblimin", 
+  					methodArgs = list(rotate = list(algorithm = "legacy", fwindow = 1)))
 
   max(abs(loadings(oblirot) - loadings(obli2)))
 
@@ -69,9 +66,9 @@ all.ok <- TRUE
  
  if( fuzz < max(abs(loadings(oblirot) - tst ))) {
     cat("Calculated value is not the same as test value in test 2. Value:\n")
-    print(loadings(oblirot), digits=18)
+    print(unclass(loadings(oblirot)), digits=18)
     cat("difference:\n")
-    print(loadings(oblirot) - tst, digits=18)
+    print(unclass(loadings(oblirot)) - tst, digits=18)
     all.ok <- FALSE  
     } 
 

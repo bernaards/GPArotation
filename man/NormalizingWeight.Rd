@@ -6,14 +6,19 @@
     NormalizingWeight(A, normalize=FALSE)
 }
 \arguments{
-    \item{A}{A factor loading matrix.}
-    \item{normalize}{Indicates if and how the matrix should be normalized.
-         If \code{FALSE} (default), no normalization is done.
-         If \code{TRUE}, Kaiser normalization is applied.
-         If a numeric vector of length \code{nrow(A)}, columns are divided
-         by these weights before rotation and multiplied after.
-         If a function, it should take \code{A} as its argument and return
-         a numeric vector used as weights.}
+  \item{normalize}{controls normalization. One of:
+    \itemize{
+      \item \code{FALSE} (default) --- no normalization
+      \item \code{TRUE} or \code{"Kaiser"} --- Kaiser (Horst) normalization:
+        rows of \code{A} are scaled to unit norm before rotation and
+        rescaled after
+      \item \code{"CM"} --- Cureton-Mulaik normalization: rows are
+        weighted by a function of their angular distance from the
+        equal-loading point (Cureton and Mulaik, 1975)
+      \item a numeric vector of length \code{nrow(A)} --- custom weights
+      \item a function taking \code{A} and returning a weight vector
+    }
+  }
 }
 \value{
   A numeric vector of normalizing weights. This function is not exported
@@ -41,32 +46,24 @@
   # Kaiser normalization
   factanal(factors = 3, covmat = CCAI_R, n.obs = 461, rotation = "oblimin",
            control = list(rotate = list(normalize = TRUE)))
-           
-  # Cureton-Mulaik normalization passed as a function.
-  # May result in convergence problems.
-  NormalizingWeightCM <- function(L) {
-    Dk    <- diag(sqrt(diag(L \%*\% t(L)))^-1) \%*\% L
-    wghts <- rep(0, nrow(L))
-    fpls  <- Dk[, 1]
-    acosi <- acos(ncol(L)^(-1/2))
-    for (i in 1:nrow(L)) {
-      num      <- acosi - acos(abs(fpls[i]))
-      dem      <- acosi - (function(a, m)
-                    ifelse(abs(a) < (m^(-1/2)), pi/2, 0))(fpls[i], ncol(L))
-      wghts[i] <- cos(num / dem * pi/2)^2 + 0.001
-    }
-    wghts * sqrt(diag(L \%*\% t(L)))^-1
-  }
 
   data(Harman, package = "GPArotation")
-  quartimin(Harman8, normalize = NormalizingWeightCM(Harman8), randomStarts = 100)
+  # two ways to do Kaiser normalization
   quartimin(Harman8, normalize = TRUE, randomStarts = 100)
+  quartimin(Harman8, normalize = "Kaiser", randomStarts = 100)
+  # Cureton-Mulaik normalization
+  quartimin(Harman8, normalize = "CM", randomStarts = 100)
+
 }
 \references{
+  Cureton, E.E. and Mulaik, S.A. (1975). The weighted varimax rotation
+    and the promax rotation. \emph{Psychometrika}, \bold{40}(2), 183--195.
+    \doi{10.1007/BF02291565}
+    
   Nguyen, H.V. and Waller, N.G. (2023). Local minima and factor rotations
     in exploratory factor analysis. \emph{Psychological Methods},
     \bold{28}(5), 1122--1141.
-    doi: 10.1037/met0000467
+    \doi{10.1037/met0000467}
 }
 \seealso{
   \code{\link{GPFRSorth}},

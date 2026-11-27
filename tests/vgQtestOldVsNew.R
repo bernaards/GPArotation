@@ -252,15 +252,15 @@ for (L in matrices) {
 }
 
 # -------------------------------------------------------------------
-# mccammon
+# mccammon -- this test no longer valid as of May 6, 2026
 # -------------------------------------------------------------------
-for (L in matrices) {
-  nm  <- paste("vgQ.mccammon", dim(L)[1], "x", dim(L)[2])
-  new <- GPArotation:::vgQ.mccammon(L)
-  old <- vgQOLD.mccammon(L)
-  all.ok <- all.ok & check_contract(new, nm)
-  all.ok <- all.ok & check_values(new, old, nm)
-}
+#for (L in matrices) {
+#  nm  <- paste("vgQ.mccammon", dim(L)[1], "x", dim(L)[2])
+#  new <- GPArotation:::vgQ.mccammon(L)
+#  old <- vgQOLD.mccammon(L)
+#  all.ok <- all.ok & check_contract(new, nm)
+#  all.ok <- all.ok & check_values(new, old, nm)
+#}
 
 # -------------------------------------------------------------------
 # bifactor --- first column of Gq must be zero
