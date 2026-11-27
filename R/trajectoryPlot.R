@@ -455,6 +455,7 @@ plot2fOrthComparison <- function(A, method = "quartimax", items = NULL,
   draw_inset <- function(res_obj, traj_obj) {
     withCallingHandlers({
       old_plt <- par("plt")
+      old_mar <- par("mar")
       u <- par("usr")
       w_usr <- u[2] - u[1]
       h_usr <- u[4] - u[3]
@@ -490,7 +491,10 @@ plot2fOrthComparison <- function(A, method = "quartimax", items = NULL,
                                 xlim = z_box$x, ylim = z_box$y)
       box(col = "gray40", lwd = 1.5)
       mtext("Endgame", side = 3, line = 0.1, cex = 0.7, font = 2)
+      # Restore the margins, not only plt: a fixed plt would carry over to
+      # the next (shorter) panel and cut off its axis label
       par(plt = old_plt)
+      par(mar = old_mar)
     }, warning = function(w) {
       if (grepl("zero-length arrow", conditionMessage(w)))
         invokeRestart("muffleWarning")
