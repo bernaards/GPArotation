@@ -13,3 +13,6 @@ inst/doc/(^|.*)\.stdout$
 (^|.*)\.ps$
 
 
+(^|.*/)\.DS_Store$
+(^|.*/)\.Rhistory$
+^\.gitignore$
