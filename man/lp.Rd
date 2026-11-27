@@ -7,9 +7,9 @@
 \title{\eqn{L^p}{Lp} Rotation}
 \usage{
 GPForth.lp(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE, eps = 1e-05,
-           maxit = 10000, gpaiter = 5)
+           maxit = 10000, gpaiter = 5, control = NULL)
 GPFoblq.lp(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE, eps = 1e-05,
-           maxit = 10000, gpaiter = 5)
+           maxit = 10000, gpaiter = 5, control = NULL)
 }
 
 \arguments{
@@ -22,8 +22,17 @@ GPFoblq.lp(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE, eps = 1e-05,
     \item{maxit}{Maximum number of iterations allowed in the main loop.}
     \item{gpaiter}{Maximum iterations for the inner GPA rotation loop.
          The goal is to decrease the objective value, not fully optimize the
-         inner loop. Warnings may appear but can be ignored if the main loop
-         converges.}
+         inner loop. The expected warnings that the inner loop did not
+         converge are not shown.}
+    \item{control}{an optional list passed to the inner
+         \code{\link{GPForth}} or \code{\link{GPFoblq}} calls, with
+         elements \code{alpha0} (starting step size of the first inner
+         call, default 1) and \code{max_halvings} (maximum number of
+         halvings of the step size in one line search; default 20 for
+         \eqn{L^p}{Lp} rotation, because the first inner call starts
+         without a known step size and small \code{p} gives steep
+         weights). The step size of each later inner call is carried over
+         from the previous call.}
 }
 
 \value{

@@ -97,9 +97,9 @@
     bifactorQ(A, Tmat = NULL, normalize=FALSE, randomStarts=0, 
         algorithm = "bb", fwindow = NULL, ...)
     lpT(A, Tmat=diag(ncol(A)), p=1, normalize=FALSE, eps=1e-05, maxit=2000, 
-            randomStarts=0, gpaiter=5) 
+            randomStarts=0, gpaiter=5, control=NULL) 
     lpQ(A, Tmat=diag(ncol(A)), p=1, normalize=FALSE, eps=1e-05, maxit=2000, 
-        randomStarts=0, gpaiter=5)
+        randomStarts=0, gpaiter=5, control=NULL)
     }
     
 \arguments{
@@ -125,6 +125,9 @@
          \code{algorithm = "legacy"} and 10 for \code{"bb"} and \code{"cayley"}.}
     \item{p}{Component-wise \eqn{L^p}{Lp}, where 0 < p \eqn{=<}{=<} 1. }
 	  \item{gpaiter}{Maximum iterations for GPA rotation loop in \eqn{L^p}{Lp} rotation.}
+    \item{control}{For \code{lpT} and \code{lpQ}: an optional list with
+         \code{alpha0} and \code{max_halvings} (default 20 for
+         \eqn{L^p}{Lp}); see \code{\link{GPForth.lp}}.}
     \item{...}{additional arguments passed to \code{GPForth} or \code{GPFoblq}, 
          including \code{eps}, \code{maxit} and \code{control} (see
          \code{\link{GPForth}}).}

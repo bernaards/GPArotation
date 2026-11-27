@@ -15,10 +15,37 @@
 #   lpT        - orthogonal Lp rotation wrapper (with optional random starts)
 #   GPForth.lp - main orthogonal Lp GP function
 
+# --- Helpers ---
+
+.lp_control <- function(control) {
+  # Lp runs GPA in short inner calls; the first call starts without a
+  # carried step size, and for small p the initial weights are steep, so
+  # the default max_halvings for Lp is 20 rather than 10.
+  if (is.null(control)) control <- list()
+  if (is.list(control) && is.null(control[["max_halvings"]]))
+    control[["max_halvings"]] <- 20L
+  .GPA_control(control)
+}
+
+.lp_expected_warning <- function(m) {
+  # Inner GPA calls run only gpaiter iterations, so "Convergence not
+  # obtained" is expected, and failed line searches are reported by the
+  # outer loop.
+  grepl("^Convergence not obtained|line search found no acceptable step", m)
+}
+
+.lp_inner_warnings <- function(msgs) {
+  # Any other inner warning (e.g. factor collapse) is passed on once.
+  for (m in unique(msgs))
+    warning("Lp rotation (inner GPA): ", m, call. = FALSE)
+  invisible(NULL)
+}
+
 # --- OBLIQUE Lp ROTATION ---
 
 lpQ <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
-                eps = 1e-05, maxit = 2000, randomStarts = 0, gpaiter = 5) {
+                eps = 1e-05, maxit = 2000, randomStarts = 0, gpaiter = 5,
+                control = NULL) {
   if (normalize)
     message("Normalization is not recommended for Lp rotation. Use may have unexpected results.")
 
@@ -26,7 +53,7 @@ lpQ <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
     Tmat <- Random.Start(ncol(A))
 
   r <- GPFoblq.lp(A, Tmat = Tmat, p, normalize = normalize, eps = eps,
-                  maxit = maxit, gpaiter = gpaiter)
+                  maxit = maxit, gpaiter = gpaiter, control = control)
 
   if (randomStarts > 1) {
     Qvalues   <- sum(abs(r$loadings)^p) / nrow(A)
@@ -36,7 +63,7 @@ lpQ <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
     for (inum in 2:randomStarts) {
       gpout <- GPFoblq.lp(A, Tmat = Random.Start(ncol(A)), p,
                           normalize = normalize, eps = eps,
-                          maxit = maxit, gpaiter = gpaiter)
+                          maxit = maxit, gpaiter = gpaiter, control = control)
       Qval       <- sum(abs(gpout$loadings)^p) / nrow(A)
       Qvalues    <- c(Qvalues, Qval)
       Qconverged <- c(Qconverged, gpout$convergence)
@@ -71,7 +98,8 @@ lpQ <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
 }
 
 GPFoblq.lp <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
-                        eps = 1e-05, maxit = 10000, gpaiter = 5) {
+                        eps = 1e-05, maxit = 10000, gpaiter = 5,
+                        control = NULL) {
   # Oblique Lp gradient projection via iterative re-weighted least squares.
   # Inner loop: GPA with weighted least squares criterion (vgQ.lp.wls)
   # Outer loop: update weights until loadings converge
@@ -83,14 +111,21 @@ GPFoblq.lp <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
   # Corrected initial weights based on current rotated loadings
   W <- ((A %*% t(solve(Tmat)))^2 + eps)^(p / 2 - 1)
 
-  alpha        <- 1       # step size carried from one inner GPA call to the next
+  ctrl         <- .lp_control(control)
+  alpha        <- ctrl$alpha0  # step size carried from one inner GPA call to the next
   inner_failed <- FALSE
+  inner_warn   <- character(0)
   for (it in 1:maxit) {
-    # Inner GPA warnings about maxit are expected (only gpaiter iterations)
-    r     <- suppressWarnings(
+    r     <- withCallingHandlers(
                GPFoblq(A, Tmat = Tmat, normalize = normalize, eps = eps,
                        maxit = gpaiter, method = "lp.wls", methodArgs = list(W = W),
-                       control = list(alpha0 = alpha)))
+                       control = list(alpha0 = alpha, max_halvings = ctrl$max_halvings)),
+               warning = function(w) {
+                 m <- conditionMessage(w)
+                 if (!.lp_expected_warning(m) && !(m %in% inner_warn))
+                   inner_warn <<- c(inner_warn, m)
+                 invokeRestart("muffleWarning")
+               })
     T_new <- r$Th
     L     <- r$loadings
     # A failed line search leaves T unchanged; that is not convergence
@@ -113,9 +148,12 @@ GPFoblq.lp <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
     Tmat <- T_new
   }
 
+  .lp_inner_warnings(inner_warn)
   if (inner_failed)
     warning("Lp rotation: line search found no acceptable step at outer iteration ",
-            it, ". Stopping early; convergence = FALSE.", call. = FALSE)
+            it, ". Stopping early; convergence = FALSE.\n",
+            "Consider increasing control$max_halvings (currently ",
+            ctrl$max_halvings, ").", call. = FALSE)
   else if (!convergence)
     warning("Lp rotation: convergence not obtained in ", maxit,
             " outer iterations.", call. = FALSE)
@@ -145,7 +183,8 @@ GPFoblq.lp <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
 # --- ORTHOGONAL Lp ROTATION ---
 
 lpT <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
-                eps = 1e-05, maxit = 2000, randomStarts = 0, gpaiter = 5) {
+                eps = 1e-05, maxit = 2000, randomStarts = 0, gpaiter = 5,
+                control = NULL) {
   if (normalize)
     message("Normalization is not recommended for Lp rotation. Use may have unexpected results.")
 
@@ -153,7 +192,7 @@ lpT <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
     Tmat <- Random.Start(ncol(A))
 
   r <- GPForth.lp(A, Tmat = Tmat, p, normalize = normalize, eps = eps,
-                  maxit = maxit, gpaiter = gpaiter)
+                  maxit = maxit, gpaiter = gpaiter, control = control)
 
   if (randomStarts > 1) {
     Qvalues    <- sum(abs(r$loadings)^p) / nrow(A)
@@ -163,7 +202,7 @@ lpT <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
     for (inum in 2:randomStarts) {
       gpout <- GPForth.lp(A, Tmat = Random.Start(ncol(A)), p,
                           normalize = normalize, eps = eps,
-                          maxit = maxit, gpaiter = gpaiter)
+                          maxit = maxit, gpaiter = gpaiter, control = control)
       Qval       <- sum(abs(gpout$loadings)^p) / nrow(A)
       Qvalues    <- c(Qvalues, Qval)
       Qconverged <- c(Qconverged, gpout$convergence)
@@ -198,7 +237,8 @@ lpT <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
 }
 
 GPForth.lp <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
-                        eps = 1e-05, maxit = 10000, gpaiter = 5) {
+                        eps = 1e-05, maxit = 10000, gpaiter = 5,
+                        control = NULL) {
   # Orthogonal Lp gradient projection via iterative re-weighted least squares.
   # Inner loop: GPA with weighted least squares criterion (vgQ.lp.wls)
   # Outer loop: update weights until loadings converge
@@ -210,14 +250,21 @@ GPForth.lp <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
   # Corrected initial weights based on current rotated loadings
   W <- ((A %*% t(solve(Tmat)))^2 + eps)^(p / 2 - 1)
 
-  alpha        <- 1       # step size carried from one inner GPA call to the next
+  ctrl         <- .lp_control(control)
+  alpha        <- ctrl$alpha0  # step size carried from one inner GPA call to the next
   inner_failed <- FALSE
+  inner_warn   <- character(0)
   for (it in 1:maxit) {
-    # Inner GPA warnings about maxit are expected (only gpaiter iterations)
-    r     <- suppressWarnings(
+    r     <- withCallingHandlers(
                GPForth(A, Tmat = Tmat, normalize = normalize, eps = eps,
                        maxit = gpaiter, method = "lp.wls", methodArgs = list(W = W),
-                       control = list(alpha0 = alpha)))
+                       control = list(alpha0 = alpha, max_halvings = ctrl$max_halvings)),
+               warning = function(w) {
+                 m <- conditionMessage(w)
+                 if (!.lp_expected_warning(m) && !(m %in% inner_warn))
+                   inner_warn <<- c(inner_warn, m)
+                 invokeRestart("muffleWarning")
+               })
     T_new <- r$Th
     L     <- r$loadings
     # A failed line search leaves T unchanged; that is not convergence
@@ -240,9 +287,12 @@ GPForth.lp <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
     Tmat <- T_new
   }
 
+  .lp_inner_warnings(inner_warn)
   if (inner_failed)
     warning("Lp rotation: line search found no acceptable step at outer iteration ",
-            it, ". Stopping early; convergence = FALSE.", call. = FALSE)
+            it, ". Stopping early; convergence = FALSE.\n",
+            "Consider increasing control$max_halvings (currently ",
+            ctrl$max_halvings, ").", call. = FALSE)
   else if (!convergence)
     warning("Lp rotation: convergence not obtained in ", maxit,
             " outer iterations.", call. = FALSE)

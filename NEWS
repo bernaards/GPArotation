@@ -38,12 +38,16 @@ Changes in GPArotation version 2027.1-1:
     last accepted step, and lineSearchFailed, TRUE if the algorithm
     stopped because no trial step was accepted.
 
-  o Lp rotation (lpT, lpQ): the step size is carried from one inner GPA
-    call to the next. Previously every inner call restarted the step size
-    search, which for p < 1 often needed more than 10 halvings. A failed
-    inner line search is no longer reported as convergence: the rotation
-    stops with convergence = FALSE and a warning. A warning is also given
-    when the outer loop reaches maxit.
+  o Lp rotation (lpT, lpQ, GPForth.lp, GPFoblq.lp): the step size is
+    carried from one inner GPA call to the next. Previously every inner
+    call restarted the step size search, which for p < 1 often needed more
+    than 10 halvings. New argument control (alpha0, max_halvings); the
+    default max_halvings for Lp is 20. A failed inner line search is no
+    longer reported as convergence: the rotation stops with
+    convergence = FALSE and a warning. A warning is also given when the
+    outer loop reaches maxit. Inner GPA warnings are no longer all
+    suppressed: only the expected inner non-convergence is hidden, and
+    other warnings (such as factor collapse) are passed on once.
 
   o Random starts: the best converged start is returned. If no start
     converged, the best start without collapsed factors is returned with

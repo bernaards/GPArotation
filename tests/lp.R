@@ -122,4 +122,54 @@ if (fuzz < max(abs(sortFac(r4)$loadings - tst4))) {
 }
 
 
+# --- Test 5: small p from a start whose first line search needs more ---
+# --- than 10 halvings: converges with the Lp default (max_halvings = 20) ---
+
+data("Thurstone", package = "GPArotation")
+set.seed(2028)
+T0 <- Random.Start(3)
+
+w5 <- character(0)
+r5 <- withCallingHandlers(
+  lpQ(box26, p = 0.1, Tmat = T0),
+  warning = function(w) {
+    w5 <<- c(w5, conditionMessage(w))
+    invokeRestart("muffleWarning")
+  })
+
+if (!r5$convergence || length(w5) > 0) {
+  cat("Test 5 lpQ p=0.1 box26: should converge without warnings\n")
+  cat("convergence:", r5$convergence, " warnings:", paste(w5, collapse = " | "), "\n")
+  all.ok <- FALSE
+}
+
+
+# --- Test 6: same start with max_halvings = 10: the first line search ---
+# --- fails, which is reported (not converged, with a warning) ---
+
+w6 <- character(0)
+r6 <- withCallingHandlers(
+  lpQ(box26, p = 0.1, Tmat = T0, control = list(max_halvings = 10)),
+  warning = function(w) {
+    w6 <<- c(w6, conditionMessage(w))
+    invokeRestart("muffleWarning")
+  })
+
+if (r6$convergence || !any(grepl("max_halvings", w6))) {
+  cat("Test 6 lpQ max_halvings = 10: failed line search should be reported\n")
+  cat("convergence:", r6$convergence, " warnings:", paste(w6, collapse = " | "), "\n")
+  all.ok <- FALSE
+}
+
+
+# --- Test 7: invalid control is rejected ---
+
+err7 <- tryCatch({ lpT(box26, control = list(maxhalvings = 20)); FALSE },
+                 error = function(e) grepl("unknown control", conditionMessage(e)))
+if (!err7) {
+  cat("Test 7 lpT: unknown control element should give an error\n")
+  all.ok <- FALSE
+}
+
+
 if (!all.ok) stop("some tests FAILED")
