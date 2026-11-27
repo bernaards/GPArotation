@@ -215,85 +215,55 @@ plot_algorithm_comparison <- function(A, method = "varimax",
 ## 1. Internal Utility: Trajectory Reconstruction Engine
 ##########################################################################
 .reconstruct_trajectory <- function(res) {
-  res <- .sortGPALoadings(res)
-  
+  # Rotation matrices T_0, T_1, ..., T_n of a GPForth or GPFoblq run, one
+  # for each row of res$Table (T_0 = res$Tinit).
+  #
+  # The iterates are not stored in the result, so they are recomputed by
+  # calling GPForth or GPFoblq itself from res$Tinit: T_k is the rotation
+  # matrix after k steps, i.e. the result of a run with maxit = k - 1
+  # (when maxit is reached, the returned matrix is one step beyond the
+  # last row of Table). Because the algorithm itself is called, the
+  # trajectory is exactly the path of the original run, whatever the
+  # algorithm, fwindow or line search rules. Assumes the default control
+  # settings; a warning is given if the path does not end at res$Th.
+  # The work grows with the square of the number of iterations, which is
+  # fine for plotting.
   A_unrotated <- attr(res, "A_unrotated")
-  Tmat        <- res$Tinit
-  method      <- sub("vgQ.", "", res$methodName)
-  vgQfun      <- paste("vgQ", method, sep = ".")
-  max_iter    <- nrow(res$Table) - 1
-  fwindow     <- res$fwindow
-  algorithm   <- res$algorithm
-  methodArgs  <- res$methodArgs
-  
-  trajectory_history <- list()
-  trajectory_history[[1]] <- Tmat
-  
-  f_history <- numeric(max_iter + 1)
-  
-  L      <- if(res$orthogonal) A_unrotated %*% Tmat else A_unrotated %*% t(solve(Tmat))
-  VgQ    <- do.call(vgQfun, append(list(L), methodArgs))
-  f      <- VgQ$f
-  f_history[1] <- f
-  G      <- if(res$orthogonal) crossprod(A_unrotated, VgQ$Gq) else -t(t(L) %*% VgQ$Gq %*% solve(Tmat))
-  
-  Tmat_prev <- NULL
-  G_prev    <- NULL
-  alpha     <- 1
+  if (is.null(A_unrotated) || is.null(res$Tinit))
+    stop("The trajectory needs the 'A_unrotated' attribute and Tinit, ",
+         "which objects from GPArotation versions before 2026 do not have.",
+         call. = FALSE)
+  engine <- if (res$orthogonal) GPForth else GPFoblq
+  n      <- nrow(res$Table) - 1
 
-  for (iter in 0:max_iter) {
-    if (res$orthogonal) {
-      M <- crossprod(Tmat, G); S <- (M + t(M)) / 2
-      Gp <- G - Tmat %*% S
-    } else {
-      Gp <- G - Tmat %*% diag(colSums(Tmat * G))
-    }
-    s <- sqrt(sum(Gp^2))
-    
-    if (iter >= max_iter) break
-
-    if (algorithm %in% c("bb", "cayley") && !is.null(Tmat_prev)) {
-      dT <- Tmat - Tmat_prev; dGp <- Gp - G_prev
-      bb_denom <- sum(dGp^2)
-      if (bb_denom > 0) {
-        alpha <- sum(dT^2) / abs(sum(dT * dGp))
-        alpha <- max(1e-10, min(alpha, 10))
-      }
-    } else {
-      alpha <- 2 * alpha
-    }
-
-    f_win_idx <- max(1, (iter + 1) - fwindow + 1):(iter + 1)
-    target_f  <- max(f_history[f_win_idx], na.rm = TRUE)
-
-    for (i in 0:10) {
-      if (res$orthogonal) {
-        if (algorithm == "cayley") {
-          W <- Gp %*% t(Tmat) - Tmat %*% t(Gp); I <- diag(ncol(Tmat))
-          Tmatt <- solve(I + (alpha/2) * W) %*% (I - (alpha/2) * W) %*% Tmat
-        } else {
-          X <- Tmat - alpha * Gp; UDV <- svd(X); Tmatt <- UDV$u %*% t(UDV$v)
-        }
-        L_test <- A_unrotated %*% Tmatt
-      } else {
-        X <- Tmat - alpha * Gp; v <- 1 / sqrt(colSums(X^2))
-        Tmatt <- X %*% diag(v); L_test <- A_unrotated %*% t(solve(Tmatt))
-      }
-      
-      VgQt <- do.call(vgQfun, append(list(L_test), methodArgs))
-      if ((target_f - VgQt$f) > 0.5 * s^2 * alpha) break
-      alpha <- alpha / 2
-    }
-
-    Tmat_prev <- Tmat; G_prev <- Gp
-    Tmat <- Tmatt; f <- VgQt$f
-    G <- if(res$orthogonal) crossprod(A_unrotated, VgQt$Gq) else -t(t(L_test) %*% VgQt$Gq %*% solve(Tmat))
-    
-    f_history[iter + 2] <- f
-    trajectory_history[[iter + 2]] <- Tmat
+  step_T <- function(k) {
+    # rotation matrix after k steps (k >= 1); A_unrotated is already
+    # normalized, so normalize = FALSE
+    r <- withCallingHandlers(
+      engine(A_unrotated, Tmat = res$Tinit, normalize = FALSE, eps = 0,
+             maxit = k - 1, method = res$methodName,
+             methodArgs = res$methodArgs, algorithm = res$algorithm,
+             fwindow = res$fwindow),
+      warning = function(w) {
+        if (grepl("^Convergence not obtained", conditionMessage(w)))
+          invokeRestart("muffleWarning")
+      })
+    r$Th
   }
-  
-  return(trajectory_history)
+
+  trajectory_history <- vector("list", n + 1)
+  trajectory_history[[1]] <- res$Tinit
+  for (k in seq_len(n)) trajectory_history[[k + 1]] <- step_T(k)
+
+  # The last iterate is res$Th for a run that converged or stopped in the
+  # line search (when maxit was reached, res$Th is one step further).
+  ended <- isTRUE(res$convergence) || isTRUE(res$lineSearchFailed)
+  if (ended && max(abs(trajectory_history[[n + 1]] - res$Th)) > 1e-8)
+    warning("The reconstructed trajectory does not end at the rotation ",
+            "matrix of the result (was a non-default control used?).",
+            call. = FALSE)
+
+  trajectory_history
 }
 
 ##########################################################

@@ -71,9 +71,9 @@ GPForth <- function(A,
 
   # --- Kaiser normalization ---
   if ((!is.logical(normalize)) || normalize) {
-    W         <- NormalizingWeight(A, normalize = normalize)
+    Wnormal   <- NormalizingWeight(A, normalize = normalize)
     normalize <- TRUE
-    A         <- A / W
+    A         <- A / Wnormal
   }
 
   if (ncol(A) < 2)
@@ -211,7 +211,7 @@ GPForth <- function(A,
 
   # --- Undo normalization ---
   if (normalize)
-    L <- L * W
+    L <- L * Wnormal
 
   dimnames(L) <- dimnames(A)
 
@@ -292,9 +292,9 @@ GPFoblq <- function(A,
 
   # --- Kaiser normalization ---
   if ((!is.logical(normalize)) || normalize) {
-    W         <- NormalizingWeight(A, normalize = normalize)
+    Wnormal   <- NormalizingWeight(A, normalize = normalize)
     normalize <- TRUE
-    A         <- A / W
+    A         <- A / Wnormal
   }
 
   A_unrotated <- A
@@ -462,7 +462,7 @@ GPFoblq <- function(A,
 
   # --- Undo normalization ---
   if (normalize)
-    L <- L * W
+    L <- L * Wnormal
 
   dimnames(L) <- dimnames(A)
 

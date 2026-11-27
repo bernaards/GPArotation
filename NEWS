@@ -59,8 +59,21 @@ Changes in GPArotation version 2027.1-1:
   o Added warning to oblimin rotation when choice of gam may result in 
     unbounded criterion value and collapsed factors. 
 
+  o GPForth: algorithm = "cayley" with Kaiser normalization
+    (normalize = TRUE) gave an error, because the Cayley matrix
+    overwrote the normalization weights. Fixed; test added.
+
   o Removed tests/rotbbcayley.R, an older duplicate of
     tests/algorithmTests.R.
+
+  o Trajectory plots (plot type "trajectory", plot_gpa_diagnostics,
+    plot_landscape_trajectory, plot2fOrthComparison): the path is now
+    recomputed by calling GPForth or GPFoblq instead of a separate copy of
+    the algorithm, so it is exactly the path of the original run.
+    Previously the copy had not been updated for the Cayley step size,
+    the Barzilai-Borwein step limits and the line search, so the plotted
+    path could differ from the actual iterations. New tests in
+    tests/trajectoryTests.R.
 
   o Updates to tests.
 

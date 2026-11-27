@@ -189,7 +189,8 @@ if (!r.cay$convergence) {
 .check_meta(r.cay, "cayley", 10, "Test 11 - bentlerT Cayley metadata")
 .check_orthogonal(r.cay, "Test 11 - bentlerT Cayley orthogonality")
 
-# Test 12: Cayley orthogonality is exact — tighter tolerance than SVD
+# Test 12: Cayley keeps T orthogonal to rounding precision (exact only in
+# exact arithmetic; rounding errors carry over between steps)
 r.cay <- GPForth(box26_mat, method = "varimax", algorithm = "cayley", fwindow = 10)
 k     <- ncol(r.cay$Th)
 ortho_err <- max(abs(t(r.cay$Th) %*% r.cay$Th - diag(k)))
@@ -198,6 +199,19 @@ if (ortho_err > 1e-10) {
   cat("FAILED: Test 12 - Cayley orthogonality error too large\n")
   cat("max deviation:", ortho_err, "\n")
   all.ok <<- FALSE
+}
+
+# Test 12b: Cayley with Kaiser normalization (before 2027.1-1 the Cayley
+# matrix overwrote the normalization weights and this gave an error)
+r.cay <- try(Varimax(fa.ccai$loadings, normalize = TRUE, algorithm = "cayley"),
+             silent = TRUE)
+r.bb  <- Varimax(fa.ccai$loadings, normalize = TRUE, algorithm = "bb")
+if (inherits(r.cay, "try-error")) {
+  cat("FAILED: Test 12b - Cayley with normalize = TRUE gives an error\n")
+  all.ok <<- FALSE
+} else {
+  .check_loadings(r.cay, r.bb, "Test 12b - Cayley vs BB loadings, normalize = TRUE")
+  .check_orthogonal(r.cay, "Test 12b - Cayley orthogonality, normalize = TRUE")
 }
 
 ###########################################################################
