@@ -1,6 +1,6 @@
 importFrom(graphics, abline, axis, arrows, barplot, box, hist,
              image, layout, legend, lines, mtext, par, plot.new,
-             plot.window, symbols, text, grid, points, title, rect)
+             plot.window, symbols, text, grid, points, title, rect, segments)
 importFrom(grDevices, colorRampPalette, rainbow)
 
 importFrom(stats, cor, rnorm, pchisq, uniroot, var, setNames, cov2cor,

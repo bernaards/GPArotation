@@ -47,5 +47,37 @@ for (alg in c("legacy", "bb"))
              paste("oblimin CCAI", alg))
 check_traj(Varimax(fa.ccai, normalize = TRUE), "Varimax CCAI normalized")
 
+# Factor axes plot (plot type "axes"): runs without warnings, and the
+# structure coefficients and the factor correlation agree with the
+# rotated solution
+pdf(NULL)
+check_axes <- function(r, label, ...) {
+  out <- withCallingHandlers(
+    GPArotation:::plot_axes(r, ...),
+    warning = function(w) {
+      cat("warning in", label, ":", conditionMessage(w), "\n")
+      all.ok <<- FALSE
+      invokeRestart("muffleWarning")
+    })
+  f <- list(...)$factors
+  if (is.null(f)) f <- c(1, 2)
+  L <- unclass(r$loadings)
+  S <- if (r$orthogonal) L else L %*% r$Phi
+  check(max(abs(out$structure - S[, f])) < 1e-8,
+        paste(label, "- structure coefficients"))
+  phi <- if (r$orthogonal) 0 else r$Phi[f[1], f[2]]
+  check(abs(out$phi - phi) < 1e-8, paste(label, "- factor correlation"))
+}
+check_axes(quartimax(Harman8, algorithm = "bb"), "axes quartimax Harman8",
+           every = 1)
+check_axes(oblimin(fa.ccai, algorithm = "bb"), "axes oblimin CCAI",
+           structure = 9)
+check_axes(oblimin(fa.ccai, algorithm = "legacy"), "axes oblimin CCAI 1-3",
+           factors = c(1, 3), every = 0)
+check_axes(Varimax(fa.ccai, normalize = TRUE), "axes Varimax CCAI normalized")
+check(inherits(try(GPArotation:::plot_axes(oblimin(fa.ccai), factors = c(1, 1)),
+                   silent = TRUE), "try-error"), "axes - bad factors gives error")
+invisible(dev.off())
+
 if (!all.ok) stop("some trajectoryTests failed.")
 cat("All trajectoryTests passed.\n")

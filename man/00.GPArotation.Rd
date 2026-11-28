@@ -87,7 +87,7 @@ S3 methods\cr
 \code{\link{print.GPArotation}}     \tab Print rotated solution with simple structure measures \cr
 \code{\link{summary.GPArotation}}   \tab Summary with pattern, structure, and diagnostics \cr
 \code{\link{plot.GPArotation}}      \tab Plot: salient, pairs, profile, vector, target,
-                                         heatmap, trajectory, diagnostics, residuals \cr
+                                         heatmap, trajectory, axes, diagnostics, residuals \cr
 \code{residuals.GPArotation}        \tab Observed minus modeled residual of correlation matrix \cr
 \code{\link[stats]{update}} 		\tab update [The R Stats Package] \cr
 }
@@ -136,6 +136,7 @@ Utility functions (not exported)\cr
 \code{\link{calc_hyperplane}}     \tab Hyperplane count  \cr
 \code{\link{calc_fitstats}}		  \tab ML fit statistics: RMSEA, SRMR  \cr
 \code{plot_trajectory}			  \tab Helper function for plot2fOrthComparison  \cr
+\code{plot_axes}			      \tab Helper function for plot type "axes"  \cr
 \code{plot_gpa_diagnostics}	      \tab Helper function for plot2fOrthComparison  \cr
 \code{plot_algorithm_comparison}  \tab Helper function for plot2fOrthComparison  \cr
 \code{.reconstruct_trajectory}    \tab Helper function for plot2fOrthComparison  \cr

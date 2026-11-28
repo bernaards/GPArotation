@@ -75,6 +75,17 @@ Changes in GPArotation version 2027.1-1:
     path could differ from the actual iterations. New tests in
     tests/trajectoryTests.R.
 
+  o New plot type "axes" (plot(x, type = "axes")): the items are fixed
+    points in the space of the unrotated loadings and the factor axes move
+    during the optimization. For an oblique rotation the axes close; the
+    legend gives the factor correlation and the angle between the axes.
+    Arguments every (which iterations to draw) and structure (items for
+    which the structure coefficients are shown as perpendicular
+    projections onto the final axes). Tests added.
+
+  o plot.GPArotation help page: the trajectory plot marks starting
+    positions with crosses, not open circles.
+
   o Updates to tests.
 
 Changes in GPArotation version 2026.8-2:

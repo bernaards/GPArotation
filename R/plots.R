@@ -12,9 +12,10 @@
 
 plot.GPArotation <- function(x,
             type = c("salient", "pairs", "profile", "vector", "target", 
-                     "heatmap","trajectory", "diagnostics", "residuals"),
+                     "heatmap","trajectory", "axes", "diagnostics", "residuals"),
             hide_hyperplane = FALSE, salient = 0.40, cutoff = .1, R = NULL,
-            factors = c(1,2), items = NULL, main = NULL, ...){
+            factors = c(1,2), items = NULL, main = NULL,
+            every = NULL, structure = NULL, ...){
     
   type <- match.arg(type)
   L   <- unclass(x$loadings)
@@ -479,6 +480,10 @@ plot.GPArotation <- function(x,
   }  
   else if (type == "trajectory") {
     plot_trajectory(x, factors = factors, items = items, main = main)
+  }
+  else if (type == "axes") {
+    plot_axes(x, factors = factors, items = items, main = main,
+              every = every, structure = structure)
   }
   else if (type == "diagnostics"){
     plot_gpa_diagnostics(x, main = main)
