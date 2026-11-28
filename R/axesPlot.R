@@ -100,10 +100,20 @@ plot_axes <- function(res, factors = c(1, 2), items = NULL, main = NULL,
     "Algorithm: ", res$algorithm, "\n",
     "fwindow: ", res$fwindow, "\n",
     "Iterations: ", n - 1, "\n",
-    sprintf("phi%d%d: %.2f (%.1f deg)", f1, f2, phi, angle)
+    sprintf("phi%d%d: %.2f (%.1f deg)", f1, f2, phi, angle), "\n",
+    "Axes: ", .every_label(every)
   )
   legend("topleft", legend = stats_text, bty = "n", cex = 0.8,
          adj = c(0, 0.5), inset = c(0, -0.05))
 
   invisible(list(phi = phi, angle = angle, structure = S[, factors]))
+}
+
+# Legend text for the iterations at which the axes are drawn
+.every_label <- function(every) {
+  if (every == 0) return("start and final")
+  if (every == 1) return("every iter")
+  suffix <- if (every %% 100 %in% 11:13) "th" else
+    switch(as.character(every %% 10), "1" = "st", "2" = "nd", "3" = "rd", "th")
+  paste0("every ", every, suffix, " iter")
 }

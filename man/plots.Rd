@@ -93,7 +93,8 @@
   \item{every}{used by \code{type = "axes"}: the factor axes are drawn
     at the start and at every \code{every}-th iteration. \code{0} draws
     only the starting and final axes. Default \code{NULL} draws about
-    eight intermediate steps.}
+    eight intermediate steps. The legend states which iterations are
+    drawn. To compare plots, use the same \code{every} for each.}
   \item{structure}{used by \code{type = "axes"}: integer vector of
     items for which the structure coefficients are shown, as dotted
     perpendiculars from the item to the final factor axes. Default
