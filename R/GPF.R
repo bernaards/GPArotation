@@ -107,7 +107,7 @@ GPForth <- function(A,
   VgQt   <- VgQ                # value at the start, in case Tmat is already a solution
   ls_failed <- FALSE
   # At most max_halvings halvings of alpha per iteration (default 10, as in
-  # Jennrich 2001, 2002); 11 trial steps in total.
+  # Bernaards & Jennrich 2005); 11 trial steps in total.
   max_halvings <- ctrl$max_halvings
   Table  <- matrix(NA_real_, nrow = maxit + 1, ncol = 4,
                    dimnames = list(NULL, c("iter", "f", "log10(s)", "alpha")))
