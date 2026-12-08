@@ -149,68 +149,6 @@ plot_gpa_diagnostics <- function(res, trajectory_history = .reconstruct_trajecto
     grid(lty = 3, col = "gray90")
 }
 
-
-
-##########################################################
-## landscape trajectory plot for 2 factor rotations only
-##########################################################
-     
-
-plot_algorithm_comparison <- function(A, method = "varimax",
-                                      factors = c(1, 2),
-                                      maxit = 500, n = 20000,
-                                      items = NULL, ...) {
-
-  # Run all three algorithms
-  rot_fn  <- get(method, envir = asNamespace("GPArotation"))
-  res.leg <- rot_fn(A, algorithm = "legacy",  fwindow =  1,
-                    maxit = maxit, ...)
-  res.bb  <- rot_fn(A, algorithm = "bb",      fwindow = 10,
-                    maxit = maxit, ...)
-  res.cay <- rot_fn(A, algorithm = "cayley",  fwindow = 10,
-                    maxit = maxit, ...)
-
-  # --- Checks ---
-  if (!res.leg$orthogonal)
-    stop("plot_algorithm_comparison requires an orthogonal rotation method.\n",
-         "Use one of: varimax, quartimax, bentlerT, geominT, parsimax, ",
-         "simplimaxT, tandemI, tandemII, targetT, entropy, oblimax.",
-         call. = FALSE)
-
-  if (ncol(A) != 2)
-    stop("plot_algorithm_comparison requires a 2-factor loading matrix.\n",
-         "The landscape plot is only defined for 2-factor orthogonal rotations.",
-         call. = FALSE)
-
-  old_par <- par(mfrow = c(2, 3), mar = c(4, 4, 3, 1), oma = c(0, 0, 2, 0))
-  on.exit(par(old_par))
-
-  # --- Top row: landscape trajectories ---
-  suppressWarnings(
-    plot_landscape_trajectory(res.leg, n = n, show_main = FALSE, show_sub = FALSE))
-#  title(main = paste0("Legacy  |  Iters: ", nrow(res.leg$Table) - 1), cex.main = 0.9)
-
-  suppressWarnings(
-    plot_landscape_trajectory(res.bb, n = n, show_main = FALSE, show_sub = FALSE))
-#  title(main = paste0("BB fw=10  |  Iters: ", nrow(res.bb$Table) - 1), cex.main = 0.9)
-
-  suppressWarnings(
-    plot_landscape_trajectory(res.cay, n = n, show_main = FALSE, show_sub = TRUE))
-#  title(main = paste0("Cayley fw=10  |  Iters: ", nrow(res.cay$Table) - 1), cex.main = 0.9)
-
-  # --- Overall title ---
-  mtext(paste0("Algorithm comparison: ", method),
-        outer = TRUE, cex = 1.1, font = 2, line = 0.5)
-
-  # --- Bottom row: factor migration trajectories ---
-  plot(res.leg, "trajectory", factors = factors, items = items)
-  plot(res.bb,  "trajectory", factors = factors, items = items)
-  plot(res.cay, "trajectory", factors = factors, items = items)
-
-  invisible(list(legacy = res.leg, bb = res.bb, cayley = res.cay))
-}
-
-
 ##########################################################################
 ## 1. Internal Utility: Trajectory Reconstruction Engine
 ##########################################################################
@@ -266,132 +204,8 @@ plot_algorithm_comparison <- function(A, method = "varimax",
   trajectory_history
 }
 
-##########################################################
-## 2. Global Surface Visualizer Engine
-##########################################################
-plotRotationLandscape <- function(A, method = "quartimax", n = 20000,
-                                  main = NULL, lwd = 2, col = "black", 
-                                  xlim = NULL, ylim = NULL, ...) {
-  if (ncol(A) != 2)
-    stop("plotRotationLandscape only works for 2-factor solutions.")
-
-  vgQfun_fn <- get(paste("vgQ", method, sep = "."), envir = asNamespace("GPArotation"))
-
-  if (is.null(main))
-    main <- paste("Rotation landscape:", method)
-
-  theta  <- seq(0, 2 * pi, length.out = n)
-  f_vals <- numeric(n)
-
-  for (i in seq_along(theta)) {
-    Tmat      <- matrix(c( cos(theta[i]), sin(theta[i]),
-                          -sin(theta[i]), cos(theta[i])), 2, 2)
-    L         <- A %*% Tmat
-    VgQ       <- do.call(vgQfun_fn, append(list(L), list(...)))
-    f_vals[i] <- VgQ$f
-  }
-
-  min_idx <- which.min(f_vals)
-  is_inset <- !is.null(xlim)
-
-  plot(theta, f_vals,
-       type  = "l", lwd   = lwd, col   = col, main  = main,
-       xlab  = if(is_inset) "" else expression(theta ~ "(radians)"),
-       ylab  = if(is_inset) "" else "f",
-       xaxt  = "n", yaxt  = if(is_inset) "n" else "s",
-       xlim  = xlim, ylim  = ylim,
-       panel.first = if(is_inset) rect(-1000, -1000, 1000, 1000, col="white", border=NA) else NULL)
-
-  if (!is_inset) {
-    axis(1, at     = c(0, pi/2, pi, 3*pi/2, 2*pi),
-            labels = c("0", expression(pi/2), expression(pi),
-                       expression(3*pi/2), expression(2*pi)))
-                       
-    text(theta[min_idx], f_vals[min_idx],
-         labels = paste0("min f = ", round(f_vals[min_idx], 4)),
-         pos    = 4, cex = 0.8)
-  }
-
-  abline(h = f_vals[min_idx], col = "grey80", lty = 2)
-  points(theta[min_idx], f_vals[min_idx], col = "darkorange", pch = 17, cex = 1.5)
-
-  invisible(data.frame(theta = theta, f = f_vals))
-}
-
-##########################################################
-## 3. Macro/Micro Optimization Trajectory Path Overlay
-##########################################################
-
-plot_landscape_trajectory <- function(x, n = 20000, show_main = TRUE, 
-                                      show_legend = TRUE, xlim = NULL, ylim = NULL, ...) {
-
-  if (!inherits(x, "GPArotation"))
-    stop("'x' must be a GPArotation object.", call. = FALSE)
-  if (ncol(x$loadings) != 2)
-    stop("plot_landscape_trajectory only works for 2-factor solutions.", call. = FALSE)
-  if (!x$orthogonal)
-    stop("plot_landscape_trajectory only works for orthogonal rotations.", call. = FALSE)
-    
-  # Silently reconstruct the path vectors using our engine
-  traj       <- .reconstruct_trajectory(x)
-  theta_path <- sapply(traj, function(Th) atan2(Th[2, 1], Th[1, 1]) %% (2 * pi))
-  f_path     <- x$Table[1:length(traj), "f"]
-  
-  A_unrot    <- attr(x, "A_unrotated")
-  if (is.null(A_unrot)) {
-    A_unrot  <- x$loadings %*% solve(t(traj[[length(traj)]]))
-  }
-  
-  method     <- sub("vgQ.", "", x$methodName)
-  methodArgs <- x$methodArgs
-  main_title <- if (show_main) NULL else ""
-  
-  do.call(plotRotationLandscape,
-            c(list(A = A_unrot, method = method, n = n, 
-            lwd = 0.8, col = "grey70", main = main_title,
-            xlim = xlim, ylim = ylim), methodArgs))
-            
-  dx   <- diff(theta_path)
-  dy   <- diff(f_path)
-  dist <- sqrt(dx^2 + dy^2)
-  
-  # Set threshold to 1e-3 to suppress zero-length sub-pixel arrow warnings
-  keep <- if (!is.null(xlim)) dist > 1e-3 else dist > 1e-2
-  
-  if (any(keep)) {
-    suppressWarnings(
-      arrows(theta_path[-length(theta_path)][keep],
-             f_path[-length(f_path)][keep],
-             theta_path[-1][keep],
-             f_path[-1][keep],
-             length = 0.05, col = "steelblue", lwd = 1.2)
-      )
-  }
-  
-  points(theta_path, f_path, col = "steelblue", pch = 19, cex = 0.6)
-  points(theta_path[1], f_path[1], col = "darkgreen", pch = 19, cex = 1.3)
-  points(theta_path[length(theta_path)], f_path[length(f_path)], col = "tomato", pch = 19, cex = 1.3)
-    
-  # Only draw the structural metadata text if this is the large macro landscape
-#  if (is.null(xlim)) {
-#    title(sub = paste0(x$algorithm, "  |  fwindow: ", x$fwindow,
-#              "  |  Iters: ", nrow(x$Table) - 1), cex.sub = 0.8)
-#  }
-    
-  if (show_legend) {
-    legend("topright", bty = "n", cex = 0.75,
-           legend  = c("Start", "Path", "End", "Global min"),
-           col     = c("darkgreen", "steelblue", "tomato", "darkorange"),
-           pch     = c(19, NA, 19, 17), 
-           lty     = c(NA, 1, NA, NA),  
-           lwd     = c(NA, 1.5, NA, NA))
-  }
-        
-  invisible(list(theta = theta_path, f = f_path))
-}
-
 ##########################################################################
-## 4. Main Exported Function: Multi-Engine Benchmark Interface
+## Main Exported Function: Multi-Engine Benchmark Interface
 ##########################################################################
 plot2fOrthComparison <- function(A, method = "quartimax", items = NULL,
                                  nang = 6000, maxit = 500, magnify = FALSE, 
@@ -434,6 +248,80 @@ plot2fOrthComparison <- function(A, method = "quartimax", items = NULL,
   
   clean_method <- paste0(toupper(substring(method, 1, 1)), substring(method, 2))
   
+  # The landscape: f as a function of the rotation angle theta. It depends
+  # only on A and the criterion, so it is computed once for the three
+  # algorithms.
+  A_unrot <- attr(res.leg, "A_unrotated")
+  vgQ_fn  <- get(paste("vgQ", sub("vgQ.", "", res.leg$methodName), sep = "."),
+                 envir = asNamespace("GPArotation"))
+  theta   <- seq(0, 2 * pi, length.out = n)
+  f_land  <- numeric(n)
+  for (i in seq_along(theta)) {
+    Tmat      <- matrix(c( cos(theta[i]), sin(theta[i]),
+                          -sin(theta[i]), cos(theta[i])), 2, 2)
+    f_land[i] <- do.call(vgQ_fn, append(list(A_unrot %*% Tmat),
+                                        res.leg$methodArgs))$f
+  }
+  min_idx <- which.min(f_land)
+
+  # Path of one algorithm on the landscape: theta and f at every iteration
+  get_path <- function(res) {
+    traj <- .reconstruct_trajectory(res)
+    list(theta = sapply(traj, function(Th) atan2(Th[2, 1], Th[1, 1]) %% (2 * pi)),
+         f     = res$Table[seq_along(traj), "f"])
+  }
+
+  # Draw the landscape with the path of one algorithm; with xlim and ylim,
+  # the zoomed inset (no axes and no legend)
+  draw_landscape <- function(path, xlim = NULL, ylim = NULL, show_legend = TRUE) {
+    is_inset <- !is.null(xlim)
+    plot(theta, f_land,
+         type  = "l", lwd   = 0.8, col   = "grey70", main  = "",
+         xlab  = if(is_inset) "" else expression(theta ~ "(radians)"),
+         ylab  = if(is_inset) "" else "f",
+         xaxt  = "n", yaxt  = if(is_inset) "n" else "s",
+         xlim  = xlim, ylim  = ylim,
+         panel.first = if(is_inset) rect(-1000, -1000, 1000, 1000, col="white", border=NA) else NULL)
+    if (!is_inset) {
+      axis(1, at     = c(0, pi/2, pi, 3*pi/2, 2*pi),
+              labels = c("0", expression(pi/2), expression(pi),
+                         expression(3*pi/2), expression(2*pi)))
+      text(theta[min_idx], f_land[min_idx],
+           labels = paste0("min f = ", round(f_land[min_idx], 4)),
+           pos    = 4, cex = 0.8)
+    }
+    abline(h = f_land[min_idx], col = "grey80", lty = 2)
+    points(theta[min_idx], f_land[min_idx], col = "darkorange", pch = 17, cex = 1.5)
+
+    theta_path <- path$theta
+    f_path     <- path$f
+    dx   <- diff(theta_path)
+    dy   <- diff(f_path)
+    dist <- sqrt(dx^2 + dy^2)
+    # Set threshold to 1e-3 to suppress zero-length sub-pixel arrow warnings
+    keep <- if (is_inset) dist > 1e-3 else dist > 1e-2
+    if (any(keep)) {
+      suppressWarnings(
+        arrows(theta_path[-length(theta_path)][keep],
+               f_path[-length(f_path)][keep],
+               theta_path[-1][keep],
+               f_path[-1][keep],
+               length = 0.05, col = "steelblue", lwd = 1.2)
+        )
+    }
+    points(theta_path, f_path, col = "steelblue", pch = 19, cex = 0.6)
+    points(theta_path[1], f_path[1], col = "darkgreen", pch = 19, cex = 1.3)
+    points(theta_path[length(theta_path)], f_path[length(f_path)], col = "tomato", pch = 19, cex = 1.3)
+    if (show_legend) {
+      legend("topright", bty = "n", cex = 0.75,
+             legend  = c("Start", "Path", "End", "Global min"),
+             col     = c("darkgreen", "steelblue", "tomato", "darkorange"),
+             pch     = c(19, NA, 19, 17),
+             lty     = c(NA, 1, NA, NA),
+             lwd     = c(NA, 1.5, NA, NA))
+    }
+  }
+
   # Helper: Build bounds centered around the endgame destination coordinate
   calc_zoom <- function(traj) {
     final_t <- traj$theta[length(traj$theta)]
@@ -452,7 +340,7 @@ plot2fOrthComparison <- function(A, method = "quartimax", items = NULL,
   }
   
   # Helper: Draw adaptive collision-avoiding overlay
-  draw_inset <- function(res_obj, traj_obj) {
+  draw_inset <- function(traj_obj) {
     withCallingHandlers({
       old_plt <- par("plt")
       old_mar <- par("mar")
@@ -486,9 +374,8 @@ plot2fOrthComparison <- function(A, method = "quartimax", items = NULL,
       
       par(plt = c(inset_x1, inset_x2, inset_y1, inset_y2), new = TRUE)
       z_box <- calc_zoom(traj_obj)
-      plot_landscape_trajectory(res_obj, n = n, show_main = FALSE,
-                                show_legend = FALSE,
-                                xlim = z_box$x, ylim = z_box$y)
+      draw_landscape(traj_obj, show_legend = FALSE,
+                     xlim = z_box$x, ylim = z_box$y)
       box(col = "gray40", lwd = 1.5)
       mtext("Endgame", side = 3, line = 0.1, cex = 0.7, font = 2)
       # Restore the margins, not only plt: a fixed plt would carry over to
@@ -501,46 +388,23 @@ plot2fOrthComparison <- function(A, method = "quartimax", items = NULL,
     })
   }
 
-  # -------------------------------------------------------------------------
-  # COLUMN 1: LEGACY
-  # -------------------------------------------------------------------------
-  traj_leg <- suppressWarnings(plot_landscape_trajectory(res.leg, n = n, show_main = FALSE))
-  title(main = "Legacy, fwindow: 1", line = 0.8, cex.main = 1.0)
-  if (magnify) suppressWarnings(draw_inset(res.leg, traj_leg))
+  # One column per algorithm: the landscape with its path (and, with
+  # magnify = TRUE, a zoomed inset of the end), and the factor migration
+  # trajectory below it
+  cols <- list(list(res = res.leg, title = "Legacy, fwindow: 1"),
+               list(res = res.bb,  title = "Barzilai-Borwein, fwindow = 10"),
+               list(res = res.cay, title = "Cayley, fwindow = 10"))
+  for (cl in cols) {
+    path <- suppressWarnings(get_path(cl$res))
+    suppressWarnings(draw_landscape(path))
+    title(main = cl$title, line = 0.8, cex.main = 1.0)
+    if (magnify) suppressWarnings(draw_inset(path))
+    plot(cl$res, "trajectory", items = items, main = "")
+  }
 
-  plot(res.leg, "trajectory", items = items, main = "")
-  #mtext("Factor 1", side = 1, adj = 0.5, line = 1.9, cex = 0.65, outer = FALSE)
-  # title(main = paste0("2a: Factor Migration Path"), line = 0.5, cex.main = 0.9, font.main = 3)
-
-  # -------------------------------------------------------------------------
-  # COLUMN 2: BARZILAI-BORWEIN (BB)
-  # -------------------------------------------------------------------------
-  traj_bb <- suppressWarnings(plot_landscape_trajectory(res.bb, n = n, show_main = FALSE))
-  title(main = "Barzilai-Borwein, fwindow = 10", line = 0.8, cex.main = 1.0)
-  if (magnify) suppressWarnings(draw_inset(res.bb,  traj_bb))
-  
-  plot(res.bb, "trajectory", items = items, main = "")
-  #  mtext("Factor 1", side = 1, adj = 0.5, line = 1.9, cex =0.65,outer = FALSE)
-
-  # title(main = paste0("2b: Factor Migration Path"), line = 0.5, cex.main = 0.9, font.main = 3)
-  
-  # -------------------------------------------------------------------------
-  # COLUMN 3: CAYLEY
-  # -------------------------------------------------------------------------
-  traj_cay <- suppressWarnings(plot_landscape_trajectory(res.cay, n = n, show_main = FALSE))
-  title(main = "Cayley, fwindow = 10", line = 0.8, cex.main = 1.0)
-  if (magnify) suppressWarnings(draw_inset(res.cay, traj_cay))
-  
-  plot(res.cay, "trajectory", items = items, main = "")
-  #  mtext("Factor 1", side = 1, adj = 0.5, line = 1.9, cex=0.65, outer = FALSE)
-
-  # title(main = paste0("2c: Factor Migration Path"), line = 0.5, cex.main = 0.9, font.main = 3)
-  
   # -------------------------------------------------------------------------
   # CANVAS HEADER BANNER
   # -------------------------------------------------------------------------
-  #mtext(text = paste0("Comparison of Numerical Optimization Landscapes (", clean_method, " Rotation)"),
-  #      side = 3, outer = TRUE, line = 0.8, cex = 1.2, font = 2)
   mtext(text = paste0("Rotation Landscapes and Migration Trajectories (", clean_method, " Rotation)"),
         side = 3, outer = TRUE, line = 0.8, cex = 1.2, font = 2)
   

@@ -138,16 +138,13 @@ Utility functions (not exported)\cr
 \code{\link{calc_simplicity}}     \tab Hoffman, Gini, Bentler simplicity indices  \cr
 \code{\link{calc_hyperplane}}     \tab Hyperplane count  \cr
 \code{\link{calc_fitstats}}		  \tab ML fit statistics: RMSEA, SRMR  \cr
-\code{plot_trajectory}			  \tab Helper function for plot2fOrthComparison  \cr
+\code{plot_trajectory}			  \tab Helper function for plot type "trajectory"  \cr
 \code{plot_axes}			      \tab Helper function for plot type "axes"  \cr
 \code{plot_residuals}            \tab Helper function for plot type "residuals" \cr
 \code{audit_residuals}           \tab Text summary of residuals \cr
 \code{.lp_control}               \tab Control defaults for \eqn{L^p}{Lp} rotation (\code{max_halvings} = 20) \cr
-\code{plot_gpa_diagnostics}	      \tab Helper function for plot2fOrthComparison  \cr
-\code{plot_algorithm_comparison}  \tab Helper function for plot2fOrthComparison  \cr
-\code{.reconstruct_trajectory}    \tab Helper function for plot2fOrthComparison  \cr
-\code{plotRotationLandscape}      \tab Helper function for plot2fOrthComparison  \cr
-\code{plot_landscape_trajectory}  \tab Helper function for plot2fOrthComparison  \cr
+\code{plot_gpa_diagnostics}	      \tab Helper function for plot type "diagnostics"  \cr
+\code{.reconstruct_trajectory}    \tab Rotation matrices of every iteration, for the trajectory, diagnostics, axes and landscape plots  \cr
 }
 
 Value, gradient, rotation criterion functions (not exported)\cr
