@@ -27,20 +27,6 @@
   .GPA_control(control)
 }
 
-.lp_expected_warning <- function(m) {
-  # Inner GPA calls run only gpaiter iterations, so "Convergence not
-  # obtained" is expected, and failed line searches are reported by the
-  # outer loop.
-  grepl("^Convergence not obtained|line search found no acceptable step", m)
-}
-
-.lp_inner_warnings <- function(msgs) {
-  # Any other inner warning (e.g. factor collapse) is passed on once.
-  for (m in unique(msgs))
-    warning("Lp rotation (inner GPA): ", m, call. = FALSE)
-  invisible(NULL)
-}
-
 # --- OBLIQUE Lp ROTATION ---
 
 lpQ <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
@@ -121,8 +107,12 @@ GPFoblq.lp <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
                        maxit = gpaiter, method = "lp.wls", methodArgs = list(W = W),
                        control = list(alpha0 = alpha, max_halvings = ctrl$max_halvings)),
                warning = function(w) {
+                 # Inner calls run only gpaiter iterations, so "Convergence
+                 # not obtained" is expected, and failed line searches are
+                 # reported by the outer loop; other warnings are kept once.
                  m <- conditionMessage(w)
-                 if (!.lp_expected_warning(m) && !(m %in% inner_warn))
+                 if (!grepl("^Convergence not obtained|line search found no acceptable step", m) &&
+                     !(m %in% inner_warn))
                    inner_warn <<- c(inner_warn, m)
                  invokeRestart("muffleWarning")
                })
@@ -148,7 +138,8 @@ GPFoblq.lp <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
     Tmat <- T_new
   }
 
-  .lp_inner_warnings(inner_warn)
+  for (msg in inner_warn)   # e.g. factor collapse, passed on once
+    warning("Lp rotation (inner GPA): ", msg, call. = FALSE)
   if (inner_failed)
     warning("Lp rotation: line search found no acceptable step at outer iteration ",
             it, ". Stopping early; convergence = FALSE.\n",
@@ -260,8 +251,12 @@ GPForth.lp <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
                        maxit = gpaiter, method = "lp.wls", methodArgs = list(W = W),
                        control = list(alpha0 = alpha, max_halvings = ctrl$max_halvings)),
                warning = function(w) {
+                 # Inner calls run only gpaiter iterations, so "Convergence
+                 # not obtained" is expected, and failed line searches are
+                 # reported by the outer loop; other warnings are kept once.
                  m <- conditionMessage(w)
-                 if (!.lp_expected_warning(m) && !(m %in% inner_warn))
+                 if (!grepl("^Convergence not obtained|line search found no acceptable step", m) &&
+                     !(m %in% inner_warn))
                    inner_warn <<- c(inner_warn, m)
                  invokeRestart("muffleWarning")
                })
@@ -287,7 +282,8 @@ GPForth.lp <- function(A, Tmat = diag(ncol(A)), p = 1, normalize = FALSE,
     Tmat <- T_new
   }
 
-  .lp_inner_warnings(inner_warn)
+  for (msg in inner_warn)   # e.g. factor collapse, passed on once
+    warning("Lp rotation (inner GPA): ", msg, call. = FALSE)
   if (inner_failed)
     warning("Lp rotation: line search found no acceptable step at outer iteration ",
             it, ". Stopping early; convergence = FALSE.\n",

@@ -215,6 +215,33 @@
   }
 }
 
+.GPA_control <- function(control) {
+  # Defaults and checks for the control argument of GPForth and GPFoblq.
+  #   alpha0       : starting step size (positive number, default 1).
+  #                  Callers that run GPA repeatedly from the previous
+  #                  solution (lpT, lpQ) pass the alpha returned by the
+  #                  previous call.
+  #   max_halvings : maximum number of halvings of the step size in one
+  #                  line search (non-negative integer, default 10).
+  ctrl <- list(alpha0 = 1, max_halvings = 10L)
+  if (is.null(control)) return(ctrl)
+  if (!is.list(control) || is.null(names(control)) || any(names(control) == ""))
+    stop("control must be a named list.", call. = FALSE)
+  unknown <- setdiff(names(control), names(ctrl))
+  if (length(unknown))
+    stop("unknown control element(s): ", paste(unknown, collapse = ", "),
+         ". Valid: alpha0, max_halvings.", call. = FALSE)
+  ctrl[names(control)] <- control
+  a <- ctrl$alpha0
+  if (!is.numeric(a) || length(a) != 1 || !is.finite(a) || a <= 0)
+    stop("control$alpha0 must be a single positive number.", call. = FALSE)
+  m <- ctrl$max_halvings
+  if (!is.numeric(m) || length(m) != 1 || !is.finite(m) || m < 0 || m != round(m))
+    stop("control$max_halvings must be a single non-negative integer.", call. = FALSE)
+  ctrl$max_halvings <- as.integer(m)
+  ctrl
+}
+
 GPFRSorth <- function(A, Tmat = NULL, normalize = FALSE, eps = 1e-5,
                       maxit = 2000, method = "varimax", methodArgs = NULL,
                       randomStarts = 0, algorithm = "bb", fwindow = NULL, ...) {
