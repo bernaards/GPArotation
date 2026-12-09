@@ -11,6 +11,16 @@ plot_axes <- function(res, factors = c(1, 2), items = NULL, main = NULL,
 
   trajectory_data <- .reconstruct_trajectory(res)
 
+  # Order and signs of the factors as in print() and summary() (see
+  # .sortGPALoadings), applied to every iterate, so that 'factors' refers
+  # to the factors as printed
+  L_fin <- unclass(res$loadings)
+  vx    <- if (res$orthogonal) colSums(L_fin^2) else diag(res$Phi %*% crossprod(L_fin))
+  ord   <- order(vx, decreasing = TRUE)
+  sgn   <- ifelse(colSums(L_fin[, ord, drop = FALSE]) < 0, -1, 1)
+  trajectory_data <- lapply(trajectory_data, function(Ti)
+    Ti[, ord, drop = FALSE] %*% diag(sgn, length(sgn)))
+
   # Items at their unrotated loadings: A = L T' for both orthogonal and
   # oblique rotation. attr(res, "A_unrotated") is Kaiser-normalized when
   # normalize = TRUE, but the rotation matrices are the same.

@@ -66,14 +66,21 @@ Changes in GPArotation version 2027.1-1:
   o Removed tests/rotbbcayley.R, an older duplicate of
     tests/algorithmTests.R.
 
-  o Trajectory plots (plot type "trajectory", plot_gpa_diagnostics,
-    plot_landscape_trajectory, plot2fOrthComparison): the path is now
-    recomputed by calling GPForth or GPFoblq instead of a separate copy of
-    the algorithm, so it is exactly the path of the original run.
-    Previously the copy had not been updated for the Cayley step size,
-    the Barzilai-Borwein step limits and the line search, so the plotted
-    path could differ from the actual iterations. New tests in
+  o Trajectory plots (plot types "trajectory", "diagnostics" and "axes",
+    and plot2fOrthComparison): the path is now recomputed by calling
+    GPForth or GPFoblq instead of a separate copy of the algorithm, so it
+    is exactly the path of the original run. Previously the copy had not
+    been updated for the Cayley step size, the Barzilai-Borwein step
+    limits (it capped the step at 10 instead of 20) and the line search,
+    so the plotted path could differ from the actual iterations. The
+    trajectory and axes plots order and sign the factors as print() does,
+    so the argument factors refers to the factors as printed. New tests in
     tests/trajectoryTests.R.
+
+  o plot2fOrthComparison computes the rotation landscape once for the
+    three algorithms. The unused internal function
+    plot_algorithm_comparison was removed, and plotRotationLandscape and
+    plot_landscape_trajectory were folded into plot2fOrthComparison.
 
   o New plot type "axes" (plot(x, type = "axes")): the items are fixed
     points in the space of the unrotated loadings and the factor axes move

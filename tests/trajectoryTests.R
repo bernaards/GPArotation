@@ -49,7 +49,7 @@ check_traj(Varimax(fa.ccai, normalize = TRUE), "Varimax CCAI normalized")
 
 # Factor axes plot (plot type "axes"): runs without warnings, and the
 # structure coefficients and the factor correlation agree with the
-# rotated solution
+# rotated solution, with the factors ordered and signed as printed
 pdf(NULL)
 check_axes <- function(r, label, ...) {
   out <- withCallingHandlers(
@@ -61,11 +61,12 @@ check_axes <- function(r, label, ...) {
     })
   f <- list(...)$factors
   if (is.null(f)) f <- c(1, 2)
-  L <- unclass(r$loadings)
-  S <- if (r$orthogonal) L else L %*% r$Phi
+  rs <- GPArotation:::.sortGPALoadings(r)
+  L <- unclass(rs$loadings)
+  S <- if (r$orthogonal) L else L %*% rs$Phi
   check(max(abs(out$structure - S[, f])) < 1e-8,
         paste(label, "- structure coefficients"))
-  phi <- if (r$orthogonal) 0 else r$Phi[f[1], f[2]]
+  phi <- if (r$orthogonal) 0 else rs$Phi[f[1], f[2]]
   check(abs(out$phi - phi) < 1e-8, paste(label, "- factor correlation"))
 }
 check_axes(quartimax(Harman8, algorithm = "bb"), "axes quartimax Harman8",

@@ -9,3 +9,16 @@
   criterion value of the returned loadings is not `Table[nrow(Table), "f"]`.
   Only non-converged runs are affected. `.reconstruct_trajectory()`
   allows for it. Possible fix: break before the step when `iter == maxit`.
+
+## Planned for a later version (around 2027.6)
+
+- **One function for the simple-structure indices** (discussed
+  2026-12-08). `calc_AUC`, `calc_FSI`, `calc_simplicity` and
+  `calc_hyperplane` are in one file (`fitStatsFactor.R`) but are still
+  four functions. A single `calc_indices(x)` returning all of them would
+  need changes to `print.GPArotation`, `summary.GPArotation`,
+  `tests/diagnosticsTests.R`, `simple_structure.Rd` and the examples in
+  `CCAI.Rd` and `GriffithMulaik.Rd`. Keep `calc_fitstats` separate (it
+  needs R and n.obs). Check that print and summary output is unchanged.
+- **C version of the rotation engines** (parked 2026-12). Profile first
+  to see where the time goes.
