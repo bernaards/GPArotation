@@ -20,5 +20,7 @@
   `tests/diagnosticsTests.R`, `simple_structure.Rd` and the examples in
   `CCAI.Rd` and `GriffithMulaik.Rd`. Keep `calc_fitstats` separate (it
   needs R and n.obs). Check that print and summary output is unchanged.
-- **C version of the rotation engines** (parked 2026-12). Profile first
-  to see where the time goes.
+- **Pointer to lavaan's C++ rotation** (decided 2026-12-09: no C version
+  of GPArotation; GPArotation stays pure R). Once lavaan has its C++
+  version (Yves Rosseel), add example code to the manual or a short
+  vignette for users who need the speed.
