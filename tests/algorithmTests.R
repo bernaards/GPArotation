@@ -288,6 +288,21 @@ if (!is.null(r.t$algorithm) && r.t$algorithm != "legacy") {
   all.ok <<- FALSE
 }
 
+# Test 21: Cayley step size alpha/4. One step from the same start with a
+# small fixed step size: the Cayley and SVD (bb) steps agree to first
+# order in alpha, so they differ far less than the length of the step.
+# With alpha/2 the Cayley step would be twice as long as the SVD step.
+step1 <- function(alg)
+  suppressWarnings(GPForth(unclass(fa.ccai$loadings), Tmat = diag(3),
+                           method = "quartimax", algorithm = alg, maxit = 0,
+                           control = list(alpha0 = 0.01)))$Th
+T.svd <- step1("bb")
+T.cay <- step1("cayley")
+if (max(abs(T.cay - T.svd)) > 0.1 * max(abs(T.svd - diag(3)))) {
+  cat("FAILED: Test 21 - Cayley step not comparable to the SVD step\n")
+  all.ok <<- FALSE
+}
+
 ###########################################################################
 
 cat("\ntests completed.\n")

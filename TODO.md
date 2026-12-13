@@ -22,5 +22,15 @@
   needs R and n.obs). Check that print and summary output is unchanged.
 - **Pointer to lavaan's C++ rotation** (decided 2026-12-09: no C version
   of GPArotation; GPArotation stays pure R). Once lavaan has its C++
-  version (Yves Rosseel), add example code to the manual or a short
-  vignette for users who need the speed.
+  version (Yves Rosseel), add example code to the manual or a vignette
+  (new or existing) for users who need the speed, including how to
+  compare the GPArotation and C++ results.
+- **Plot code**: further clean-up. Consider moving `plot_trajectory` and
+  `plot_gpa_diagnostics` from `trajectoryPlot.R` to `plots.R`, where they
+  are used.
+- **Diagnosing failed rotations**: a function that digs into why a
+  rotation did not converge or gave an error (factor collapse, failed line
+  search, singular T). No extra helper functions.
+- **Fit statistics**: clean up the GoF calculations (`calc_fitstats`) and
+  their functionality; together with the indices item above.
+- **References**: update the reference list.

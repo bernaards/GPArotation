@@ -2,7 +2,8 @@
 # (GPArotation 2027.1-1). The trajectory is recomputed by calling GPForth
 # or GPFoblq, so it must reproduce the original run exactly:
 #  1. one rotation matrix per row of Table, starting at Tinit
-#  2. the criterion at each reconstructed iterate equals Table[, "f"]
+#  2. the criterion and the norm of the projected gradient at each
+#     reconstructed iterate equal Table[, "f"] and Table[, "log10(s)"]
 #  3. for a converged run, the last iterate equals Th
 
 library("GPArotation")
@@ -27,13 +28,24 @@ check_traj <- function(r, label) {
   A  <- attr(r, "A_unrotated")
   check(length(tr) == nrow(r$Table), paste(label, "- one iterate per Table row"))
   check(identical(tr[[1]], r$Tinit), paste(label, "- starts at Tinit"))
-  f <- sapply(tr, function(Ti) {
+  fs <- t(sapply(tr, function(Ti) {
     L <- if (r$orthogonal) A %*% Ti else A %*% t(solve(Ti))
-    do.call(get(paste0("vgQ.", r$methodName), envir = ns),
-            c(list(L), r$methodArgs))$f
-  })
-  check(max(abs(f - r$Table[, "f"])) < 1e-12,
+    q <- do.call(get(paste0("vgQ.", r$methodName), envir = ns),
+                 c(list(L), r$methodArgs))
+    if (r$orthogonal) {
+      G  <- crossprod(A, q$Gq)
+      M  <- crossprod(Ti, G)
+      Gp <- G - Ti %*% ((M + t(M)) / 2)
+    } else {
+      G  <- -t(t(L) %*% q$Gq %*% solve(Ti))
+      Gp <- G - Ti %*% diag(colSums(Ti * G))
+    }
+    c(f = q$f, log10s = log10(sqrt(sum(Gp^2))))
+  }))
+  check(max(abs(fs[, "f"] - r$Table[, "f"])) < 1e-12,
         paste(label, "- f matches Table"))
+  check(max(abs(fs[, "log10s"] - r$Table[, "log10(s)"])) < 1e-8,
+        paste(label, "- log10(s) matches Table"))
   if (r$convergence)
     check(max(abs(tr[[length(tr)]] - r$Th)) < 1e-12,
           paste(label, "- ends at Th"))
