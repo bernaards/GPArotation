@@ -34,3 +34,14 @@
 - **Fit statistics**: clean up the GoF calculations (`calc_fitstats`) and
   their functionality; together with the indices item above.
 - **References**: update the reference list.
+- **BB options in `control`** (discussed 2026-12-14): the clamp on the
+  Barzilai-Borwein step size (now fixed at [1e-10, 20]) and the choice of
+  formula, standard ||dT||^2 / |<dT, dG>| or the alternative
+  |<dT, dG>| / ||dG||^2 (commented out in `GPF.R`). Defaults stay as now;
+  checks go in `.GPA_control`, no new helper functions.
+- **Criterion plot for 2 factors** (idea 2026-12-14): show how a criterion
+  is computed, for orthogonal rotation with 2 factors. Three panels: the
+  items in the factor plane with contours of the criterion, f(theta) as the
+  sum of the item contributions, and the pull of each item (d f_i / d theta)
+  at the start and at the solution. Prototype for quartimax on Harman8:
+  `tools/criterion_plot_prototype.R`.
