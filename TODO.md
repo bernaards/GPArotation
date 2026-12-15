@@ -52,3 +52,13 @@
   `tools/criterion_plot_prototype_oblimin.R`. Possibly one
   `type = "criterion"`; for a maintenance release, once it is clearer what
   works.
+  Notes from the prototypes (2026-12-14):
+  - Form: possibly a vignette ("How rotation criteria work") instead of a
+    new plot type: no new functions in the package, and room to explain.
+  - Two views of the landscape: by item (rows) and by factor (columns),
+    where the criterion allows it (varimax, quartimax, entropy); oblimin
+    only by item.
+  - Use the angle of the returned solution, as plot2fOrthComparison does
+    (e.g. 322 degrees for quartimax on Harman8, not the equivalent 52), and
+    agree on units (degrees or radians) across the package.
+  - Colours: one palette in all panels, item numbers on the stacked bands.
