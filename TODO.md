@@ -43,5 +43,12 @@
   is computed, for orthogonal rotation with 2 factors. Three panels: the
   items in the factor plane with contours of the criterion, f(theta) as the
   sum of the item contributions, and the pull of each item (d f_i / d theta)
-  at the start and at the solution. Prototype for quartimax on Harman8:
-  `tools/criterion_plot_prototype.R`.
+  at the start and at the solution. For oblique rotation (2 factors, two
+  axis angles) the landscape becomes a map over the two angles, with the
+  algorithm's path, the factor-collapse band and the swapped-factor twin
+  minimum; the pull is shown per axis. Prototypes on Harman8:
+  `tools/criterion_plot_prototype.R` (quartimax),
+  `tools/criterion_plot_prototype_varimax.R`,
+  `tools/criterion_plot_prototype_oblimin.R`. Possibly one
+  `type = "criterion"`; for a maintenance release, once it is clearer what
+  works.
