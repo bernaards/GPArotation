@@ -93,7 +93,7 @@ print.GPArotation <- function(x, digits = 3L, sortLoadings = TRUE, cutoff = .1,
   # Only show algorithm/fwindow if stored and non-default
   if (!is.null(x$algorithm) && !is.null(x$fwindow)) {
     if (!identical(x$algorithm, "bb") || x$fwindow != 10L) {
-      cat("Algorithm:", x$algorithm, " |  fwindow:", x$fwindow, "\n")
+      cat("Algorithm: ", x$algorithm, ", fwindow: ", x$fwindow, "\n", sep = "")
     }
   }
     
@@ -208,7 +208,7 @@ print.summary.GPArotation <- function(x, cutoff = 0.1, ...) {
 
  # Always show in summary if available
   if (!is.null(x$algorithm) && !is.null(x$fwindow)) {
-   cat("Algorithm:", x$algorithm, " |  fwindow:", x$fwindow, "\n")
+   cat("Algorithm: ", x$algorithm, ", fwindow: ", x$fwindow, "\n", sep = "")
   ##    " |  Iterations:", nrow(x$Table) - 1, "\n")
   }
      
@@ -226,9 +226,8 @@ print.summary.GPArotation <- function(x, cutoff = 0.1, ...) {
   auc <- calc_AUC(x$loadings)
   fsi <- calc_FSI(x$loadings)
 
-  # --- Pattern matrix header ---
+  # --- Pattern matrix (oblique with structure) or loadings ---
   prstr <- !x$orthogonal && x$Structure
-  if (prstr) cat("Pattern (loadings) - see Structure (correlations) below:\n")
 
   # --- Loadings + varex block (same approach as print.GPArotation) ---
   L         <- x$loadings
@@ -236,7 +235,7 @@ print.summary.GPArotation <- function(x, cutoff = 0.1, ...) {
   Lambda    <- unclass(L_rounded)
   p         <- nrow(Lambda)
 
-  cat("\nLoadings:\n")
+  cat(if (prstr) "\nLoadings (pattern):\n" else "\nLoadings:\n")
   fx <- setNames(format(round(Lambda, x$digits)), NULL)
   nc <- nchar(fx[1L], type = "c")
   fx[abs(Lambda) < cutoff] <- strrep(" ", nc)
@@ -265,22 +264,11 @@ print.summary.GPArotation <- function(x, cutoff = 0.1, ...) {
 
   # --- Structure matrix (oblique only) ---
   if (prstr) {
-    S <- x$loadings %*% x$Phi
+    # Structure coefficients are correlations: printed in full, no cutoff
+    S <- unclass(x$loadings) %*% x$Phi
     dimnames(S) <- dimnames(x$loadings)
-    S_rounded <- round(S, x$digits)
-    class(S_rounded)              <- "loadings"
-    attr(S_rounded, "covariance") <- diag(ncol(S))
-
-    out <- capture.output(print(S_rounded, cutoff = cutoff, digits = x$digits))
-    out[grep("^Loadings", out)] <- "Correlations:"
-    out <- out[!grepl("^SS loadings", out)]
-    out <- out[!grepl("^Proportion",  out)]
-    out <- out[!grepl("^Cumulative",  out)]
-    while (length(out) > 0 && grepl("^\\s*(Factor\\d+\\s*)+$", trimws(out[length(out)])))
-      out <- out[-length(out)]
-    while (length(out) > 0 && nchar(trimws(out[length(out)])) == 0)
-      out <- out[-length(out)]
-    cat(paste(out, collapse = "\n"), "\n")
+    cat("\nStructure:\n")
+    print(round(S, x$digits))
   }
 
   # --- Simple structure summary ---
@@ -289,12 +277,12 @@ print.summary.GPArotation <- function(x, cutoff = 0.1, ...) {
 
   #cat("\nMean AUC:", auc$AUC_mean, " Min AUC:", auc$AUC_min, "\n")
   #cat("Mean FSI:", fsi$FSI_mean, " Min FSI:", fsi$FSI_min, "\n")
-  cat("\nHyperplane total:", hp$HP_total, "of", hp$HP_max,
-      "(", hp$HP_pct, "%) at cutoff", hp$cutoff, "\n")
+  cat("\nHyperplane total: ", hp$HP_total, " of ", hp$HP_max,
+      " (", round(hp$HP_pct), "%) at cutoff ", hp$cutoff, "\n", sep = "")
 
   cat("\nPost-Hoc Simplicity Suite (overall solution):\n")
   cat("Hoffman Index:   ", format(round(ssi$Hoffman, x$digits), nsmall = x$digits), "\n")
-  cat("Gini Coeficient: ", format(round(ssi$Gini,    x$digits), nsmall = x$digits), "\n")
+  cat("Gini Coefficient:", format(round(ssi$Gini,    x$digits), nsmall = x$digits), "\n")
   cat("Bentler Index:   ", format(round(ssi$Bentler, x$digits), nsmall = x$digits), "\n")
 
   # --- Phi (oblique only) ---
