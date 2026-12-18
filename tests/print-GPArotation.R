@@ -94,19 +94,32 @@ if (getRversion() >= "4.5.1") {
   fa_rotated <- factanal(factors = 3, covmat = ability.cov, rotation = "oblimin",
                          control = list(rotate = list(Tmat = Tmat)))
 
-  # Use abs() to account for differing sign correction heuristics between
-  # base R and GPArotation
-  if (1e-4 < max(abs(abs(fa_rotated$loadings) - abs(gpa_sorted$loadings)))) {
+  # factanal and GPArotation use the same sorting and sign rule,
+  # so the signed loadings must agree
+  if (1e-4 < max(abs(fa_rotated$loadings - gpa_sorted$loadings))) {
     cat("factanal regression test failed: loadings disagree\n")
     cat("difference:\n")
-    print(abs(fa_rotated$loadings) - abs(gpa_sorted$loadings), digits = 18)
+    print(fa_rotated$loadings - gpa_sorted$loadings, digits = 18)
     all.ok <- FALSE
   }
 
-  if (1e-4 < max(abs(fa_rotated$Phi - gpa_sorted$Phi))) {
-    cat("factanal regression test failed: Phi disagrees\n")
+  # factanal has no $Phi: the factor correlations are the "covariance"
+  # attribute of the loadings (used by print.loadings) and are rebuilt
+  # from rotmat by print.factanal. Check both against GPArotation.
+  Phi_attr <- attr(fa_rotated$loadings, "covariance")
+  Phi_rot  <- tcrossprod(solve(fa_rotated$rotmat))
+
+  if (1e-4 < max(abs(Phi_attr - gpa_sorted$Phi))) {
+    cat("factanal regression test failed: Phi (covariance attribute) disagrees\n")
     cat("difference:\n")
-    print(fa_rotated$Phi - gpa_sorted$Phi, digits = 18)
+    print(Phi_attr - gpa_sorted$Phi, digits = 18)
+    all.ok <- FALSE
+  }
+
+  if (1e-4 < max(abs(Phi_rot - gpa_sorted$Phi))) {
+    cat("factanal regression test failed: Phi (from rotmat) disagrees\n")
+    cat("difference:\n")
+    print(Phi_rot - gpa_sorted$Phi, digits = 18)
     all.ok <- FALSE
   }
 
