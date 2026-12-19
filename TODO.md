@@ -62,3 +62,35 @@
     (e.g. 322 degrees for quartimax on Harman8, not the equivalent 52), and
     agree on units (degrees or radians) across the package.
   - Colours: one palette in all panels, item numbers on the stacked bands.
+
+## Future ideas to explore
+
+Ideas, not plans: worth a closer look, possibly as a simulation or a
+vignette before anything goes into the package.
+
+- **Line search: interpolation instead of halving** (idea 2026-12-18).
+  After a rejected trial step, fit a parabola through f(T_k), the slope
+  -s^2 at alpha = 0 and the trial value f(alpha), and take its minimiser
+  alpha_new = s^2 alpha^2 / (2 (f(alpha) - f(T_k) + s^2 alpha)), kept
+  within [0.1, 0.5] * alpha (backtracking with interpolation, Nocedal &
+  Wright, Numerical Optimization, ch. 3). The gradient at the trial step is
+  already computed, so a cubic fit is also possible at no extra cost.
+  Expected gain is small for BB (0.05-0.4 rejected steps per iteration),
+  larger for big proposals at the clamp and for less smooth criteria (Lp:
+  up to 14 halvings). Example: Harman8 oblimin, iteration 3, BB proposal
+  20 needs 5 halvings to 0.625 (trial value 2992 at alpha = 2.5). Possible
+  option `control$linesearch = "halving"` (default) or `"interpolate"`.
+  Cheaper alternatives: a lower clamp, or starting from the previous
+  accepted alpha. Halving stays the default.
+- **Simulation of control settings** (idea 2026-12-18): compare the
+  control options (clamp, BB formula, line search, `fwindow`,
+  `max_halvings`, `alpha0`) across criteria and problem sizes. A project
+  for an MS student, or a vignette.
+- **Other step sizes than Barzilai-Borwein** (idea 2026-12-18). BB is
+  well known and effective, but the literature has variants that may do
+  better on some criteria (references to check): alternating the two BB
+  formulas (ABB; Iannazzo & Porcelli 2018 use it on manifolds), cyclic BB
+  (Dai, Hager, Schittkowski & Zhang 2006), adaptive BB (Zhou, Gao & Dai
+  2006) and stabilized BB (Burdakov, Dai & Huang 2019). Beyond the step
+  size: Riemannian conjugate gradient or L-BFGS directions (Absil, Mahony &
+  Sepulchre 2008).
