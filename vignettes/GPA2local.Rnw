@@ -189,7 +189,7 @@ starts only, so proportions sum to 1.
 %-------------------------------------------------------------------
 
 The CCAI Climate-Friendly Purchasing Choices domain (Bi and Barchard,
-2024) provides a useful dataset for illustrating local minima behavior.
+2023) provides a useful dataset for illustrating local minima behavior.
 The data have 14 items and 3 factors with strong inter-correlations
 (0.53--0.59). Bi and Barchard used oblimin rotation in their published
 analysis. We use simplimax here purely to illustrate how rotation
