@@ -463,7 +463,7 @@ Jennrich, R.I. (2001) A simple general procedure for orthogonal rotation.
     \doi{10.1007/BF02294840}
 
 Jennrich, R.I. (2002) A simple general method for oblique rotation.
-    \emph{Psychometrika}, \bold{67}, 7--19.
+    \emph{Psychometrika}, \bold{67}(1), 7--20.
     \doi{10.1007/BF02294706}
 
 Mansolf, M. and Reise, S.P. (2016) Exploratory Bifactor Analysis:

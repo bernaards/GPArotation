@@ -201,7 +201,7 @@ Vignettes\cr
      \doi{10.1007/BF02294840}
 
    Jennrich, R.I. (2002). A simple general method for oblique rotation.
-     \emph{Psychometrika}, \bold{67}, 7--19.
+     \emph{Psychometrika}, \bold{67}(1), 7--20.
      \doi{10.1007/BF02294706}
 
    A clear and accessible introduction to gradient projection algorithms
