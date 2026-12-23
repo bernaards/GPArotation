@@ -390,8 +390,8 @@ for deeper diagnostic investigation.
 \begin{thebibliography}{}
 
 \bibitem[\protect\citeauthoryear{Bi \& Barchard}{Bi \&
-  Barchard}{2024}]{bibarchard}
-Bi, Y. and Barchard, K.A. (2024).
+  Barchard}{2023}]{bibarchard}
+Bi, Y. and Barchard, K.A. (2023).
 \newblock Purchasing choices that reduce climate change: An exploratory
   factor analysis.
 \newblock \textit{Spectra Undergraduate Research Journal}, \textbf{3}(2),

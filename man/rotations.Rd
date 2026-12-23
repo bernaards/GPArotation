@@ -316,7 +316,7 @@ Bernaards and Jennrich (2005).
   # CCAI Climate-Friendly Purchasing Choices domain, 14 items, 3 oblique factors.
   # High factor intercorrelations make oblimin the natural choice.
   # Note: factanal uses MLE extraction; results differ somewhat from
-  # PCA-based extraction used in Bi and Barchard (2024).
+  # PCA-based extraction used in Bi and Barchard (2023).
   data("CCAI", package = "GPArotation")
   fa.unrotated <- factanal(factors = 3, covmat = CCAI_R, n.obs = 461, rotation = "none")
   # Single random start via Tmat
@@ -360,7 +360,7 @@ Bernaards and Jennrich (2005).
     \emph{Educational and Psychological Measurement}, \bold{65}, 676--696.
     \doi{10.1177/0013164404272507}
   
-  Bi, Y. and Barchard, K.A. (2024). Purchasing choices that reduce
+  Bi, Y. and Barchard, K.A. (2023). Purchasing choices that reduce
   climate change: An exploratory factor analysis.
   \emph{Spectra Undergraduate Research Journal}, \bold{3}(2), 8--14.
   \doi{10.9741/2766-7227.1028}

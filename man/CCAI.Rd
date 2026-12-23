@@ -10,7 +10,7 @@
   Correlation matrix, factor pattern matrix, and factor intercorrelations
   for the Climate Change Action Inventory (CCAI) (Barchard et al., 2021)
   Climate-Friendly Purchasing Choices domain, analyzed in Bi and Barchard
-  (2024). The scale measures the frequency with which individuals make
+  (2023). The scale measures the frequency with which individuals make
   purchasing choices aimed at reducing climate change. Data were collected
   from 500 United States MTurk workers. After 15 climate change deniers
   and 24 multivariate outliers were removed, 461 participants remained.
@@ -47,7 +47,7 @@ data(CCAI, package = "GPArotation")
   The CCAI Climate-Friendly Purchasing Choices domain consists of 14 items.
   Items used a nine-point frequency scale ranging from 1 (less than once a
   year) to 9 (at least 14 times a week). For full details on study design,
-  data collection, analysis, and interpretation see Bi and Barchard (2024).
+  data collection, analysis, and interpretation see Bi and Barchard (2023).
 
   \code{CCAI_R} is the observed \eqn{14 \times 14}{14 x 14} correlation
   matrix for the 14 items of the Climate-Friendly Purchasing Choices domain.
@@ -56,7 +56,7 @@ data(CCAI, package = "GPArotation")
 
   \code{CCAI_pattern} is a \eqn{14 \times 3}{14 x 3} factor pattern matrix
   from principal components extraction followed by direct oblimin rotation,
-  reported in Table 2 of Bi and Barchard (2024) (the Table is labeled
+  reported in Table 2 of Bi and Barchard (2023) (the Table is labeled
   ``Factor Structure'' in the paper but contains pattern coefficients).
   The three factors are: Choosing Sustainable Options (F1), Supporting
   Collective Action (F2), and Avoiding Buying New (F3).
@@ -130,7 +130,7 @@ data(CCAI, package = "GPArotation")
   \emph{Climate Change Action Inventory.} Unpublished psychological
   test. Available from kim.barchard@unlv.edu.
 
-  Bi, Y. and Barchard, K.A. (2024). Purchasing choices that reduce
+  Bi, Y. and Barchard, K.A. (2023). Purchasing choices that reduce
   climate change: An exploratory factor analysis.
   \emph{Spectra Undergraduate Research Journal}, \bold{3}(2), 8--14.
   \doi{10.9741/2766-7227.1028}.
@@ -147,7 +147,7 @@ data(CCAI, package = "GPArotation")
 
   # Reproduce published analysis: PCA extraction via eigendecomposition
   # followed by oblimin rotation. No additional packages required.
-  # Gives the same result as psych::principal used by Bi and Barchard (2024).
+  # Gives the same result as psych::principal used by Bi and Barchard (2023).
   ev          <- eigen(CCAI_R)
   k           <- 3
   L_unrotated <- ev$vectors[, 1:k] \%*\% diag(sqrt(ev$values[1:k]))

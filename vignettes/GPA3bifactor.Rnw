@@ -239,7 +239,7 @@ substantive judgment that goes beyond the numbers alone.
 To illustrate how these tools might inform scale interpretation in
 practice, we use the Climate-Friendly Purchasing Choices domain of
 the Climate Change Action Inventory (CCAI),
-analyzed by Bi and Barchard (2024). The scale has 14 items measuring
+analyzed by Bi and Barchard (2023). The scale has 14 items measuring
 the frequency of climate-friendly purchasing behaviors, with three
 factors identified via direct oblimin rotation: Choosing Sustainable
 Options, Supporting Collective Action, and Avoiding Buying New.
@@ -247,7 +247,7 @@ The three factors had strong inter-correlations (0.53--0.59), which
 raises the question of whether a general factor might underlie all
 14 items.
 
-Bi and Barchard (2024) used \texttt{psych::principal} for component
+Bi and Barchard (2023) used \texttt{psych::principal} for component
 extraction with oblimin rotation, which calls \texttt{GPArotation}
 internally. Table 2 of the paper reports the pattern matrix from
 this analysis, despite being labeled ``Factor Structure.''
@@ -347,7 +347,7 @@ beyond that.
 
 \subsection*{What This May Mean}
 
-Bi and Barchard (2024) identified three theoretically meaningful
+Bi and Barchard (2023) identified three theoretically meaningful
 subscales and noted their strong inter-correlations. The bifactor
 analysis here offers one additional perspective: the subscales may
 be useful for targeting specific interventions (for example, campaigns
@@ -410,8 +410,8 @@ computing omega coefficients directly from a correlation matrix.
 \begin{thebibliography}{}
 
 \bibitem[\protect\citeauthoryear{Bi \& Barchard}{Bi \&
-  Barchard}{2024}]{bibarchard}
-Bi, Y. and Barchard, K.A. (2024).
+  Barchard}{2023}]{bibarchard}
+Bi, Y. and Barchard, K.A. (2023).
 \newblock Purchasing choices that reduce climate change: An exploratory
   factor analysis.
 \newblock \textit{Spectra Undergraduate Research Journal}, \textbf{3}(2),
